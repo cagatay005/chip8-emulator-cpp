@@ -101,6 +101,7 @@ if(CHIP8_TESTLER)
         testler/test_akis.cpp
         testler/test_cizim_bellek.cpp
         testler/test_uyumluluk.cpp
+        testler/test_ters_derleyici.cpp
         # Komut satırı ayrıştırıcısı SDL'e bağımlı değil, testlerde de derlenir
         src/uygulama/secenekler.cpp
         src/platform/renkler.cpp
