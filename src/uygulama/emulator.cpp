@@ -6,6 +6,8 @@
 #include <SDL.h>
 
 #include <algorithm>
+#include <exception>
+#include <filesystem>
 #include <iostream>
 
 namespace chip8 {
@@ -26,6 +28,10 @@ void Emulator::bilgiAyarla(const std::string& romAdi, const std::string& profilA
 void Emulator::basligiGuncelle()
 {
     std::string baslik = "CHIP-8";
+    if (makine_.romBoyutu() == 0) {
+        pencere_.basligiAyarla(baslik + " | ROM dosyasini pencereye surukleyin");
+        return;
+    }
     if (!romAdi_.empty()) {
         baslik += " | " + romAdi_;
     }
@@ -95,6 +101,18 @@ void Emulator::kareIsle()
         basligiGuncelle();
     }
 
+    std::string birakilan = pencere_.birakilanDosyayiAl();
+    if (!birakilan.empty()) {
+        birakilanRomuYukle(birakilan);
+    }
+
+    // Henüz ROM yoksa sadece boş ekran çizilir
+    if (makine_.romBoyutu() == 0) {
+        pencere_.ciz(makine_.ekran(), makine_.ekranDegistiMi());
+        makine_.ekranCizildi();
+        return;
+    }
+
     if (duraklatildi_) {
         // Adım atılınca ekran değişmiş olabilir
         ses_.calsin(false);
@@ -126,6 +144,24 @@ void Emulator::kareIsle()
     makine_.ekranCizildi();
 }
 
+void Emulator::birakilanRomuYukle(const std::string& yol)
+{
+    try {
+        makine_.romYukle(yol);
+    } catch (const std::exception& hata) {
+        std::cerr << "Hata: " << hata.what() << "\n";
+        return;
+    }
+
+    romAdi_ = std::filesystem::path(yol).filename().string();
+    komutBirikimi_ = 0;
+    duraklatildi_ = false;
+    hataBildirildi_ = false;
+    ses_.calsin(false);
+    std::cout << "ROM yuklendi: " << romAdi_ << " (" << makine_.romBoyutu() << " bayt)\n";
+    basligiGuncelle();
+}
+
 void Emulator::kisayoluUygula(Kisayol kisayol)
 {
     switch (kisayol) {
@@ -138,8 +174,8 @@ void Emulator::kisayoluUygula(Kisayol kisayol)
         }
         break;
     case Kisayol::AdimAt:
-        // Sadece duraklatılmışken çalışır
-        if (duraklatildi_) {
+        // Sadece duraklatılmışken ve ROM yüklüyken çalışır
+        if (duraklatildi_ && makine_.romBoyutu() > 0) {
             makine_.adim();
             std::cout << "----\n" << durumDokumu(makine_);
         }

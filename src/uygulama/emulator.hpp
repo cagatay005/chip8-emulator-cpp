@@ -26,6 +26,7 @@ class Emulator {
     void kareIsle();
     void kisayoluUygula(Kisayol kisayol);
     void basligiGuncelle();
+    void birakilanRomuYukle(const std::string& yol);
 
     Makine& makine_;
     Pencere& pencere_;

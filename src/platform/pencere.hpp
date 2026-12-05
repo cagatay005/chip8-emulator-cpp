@@ -40,6 +40,9 @@ class Pencere {
 
     void basligiAyarla(const std::string& baslik);
 
+    // Pencereye dosya sürüklenip bırakıldıysa yolunu döndürür ve sıfırlar, yoksa boş döner
+    std::string birakilanDosyayiAl();
+
     // CHIP-8 ekran tamponunu pencereye çizer.
     // tamponuGuncelle false ise doku değiştirilmez, son görüntü tekrar basılır.
     void ciz(const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran, bool tamponuGuncelle);
@@ -54,6 +57,7 @@ class Pencere {
     // Her piksel için 32 bit renk (ARGB)
     std::array<std::uint32_t, PIKSEL_SAYISI> renkTamponu_{};
     bool kapatildi_ = false;
+    std::string birakilanDosya_;
 };
 
 } // namespace chip8

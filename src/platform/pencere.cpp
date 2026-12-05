@@ -89,6 +89,12 @@ std::vector<Kisayol> Pencere::olaylariIsle(Makine& makine)
             kapatildi_ = true;
             continue;
         }
+        if (olay.type == SDL_DROPFILE) {
+            // SDL dosya yolunu kendi ayırdığı bellekte verir, kopyalayıp serbest bırakıyoruz
+            birakilanDosya_ = olay.drop.file;
+            SDL_free(olay.drop.file);
+            continue;
+        }
         if (olay.type != SDL_KEYDOWN && olay.type != SDL_KEYUP) {
             continue;
         }
@@ -124,6 +130,13 @@ std::vector<Kisayol> Pencere::olaylariIsle(Makine& makine)
 void Pencere::basligiAyarla(const std::string& baslik)
 {
     SDL_SetWindowTitle(pencere_, baslik.c_str());
+}
+
+std::string Pencere::birakilanDosyayiAl()
+{
+    std::string dosya;
+    dosya.swap(birakilanDosya_);
+    return dosya;
 }
 
 void Pencere::ciz(const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran, bool tamponuGuncelle)

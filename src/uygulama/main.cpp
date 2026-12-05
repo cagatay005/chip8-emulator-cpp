@@ -40,17 +40,19 @@ int main(int argc, char* argv[])
     try {
         chip8::Makine makine;
         makine.uyumlulukAyarla(secenekler.uyumluluk);
-        makine.romYukle(secenekler.romYolu);
+
+        if (!secenekler.romYolu.empty()) {
+            makine.romYukle(secenekler.romYolu);
+            std::cout << "ROM: " << secenekler.romYolu << " (" << makine.romBoyutu()
+                      << " bayt), profil: " << secenekler.profilAdi
+                      << ", hiz: " << secenekler.komutHizi << " komut/sn\n";
+        }
 
         if (secenekler.tersDerle) {
             chip8::romuTersDerle(makine.rom(), std::cout);
             SDL_Quit();
             return 0;
         }
-
-        std::cout << "ROM: " << secenekler.romYolu << " (" << makine.romBoyutu()
-                  << " bayt), profil: " << secenekler.profilAdi << ", hiz: " << secenekler.komutHizi
-                  << " komut/sn\n";
 
         chip8::Pencere pencere("CHIP-8", secenekler.olcek, secenekler.renkler);
 

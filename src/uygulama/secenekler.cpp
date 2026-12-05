@@ -102,15 +102,17 @@ Secenekler secenekleriOku(int argc, char* argv[])
         (onPlan ? secenekler.renkler.acik : secenekler.renkler.kapali) = renk;
     }
 
-    if (!secenekler.yardim && secenekler.romYolu.empty()) {
-        throw std::invalid_argument("ROM dosyasi belirtilmedi");
+    // Pencere modunda ROM sonradan sürüklenebilir, ters derlemede ise şart
+    if (secenekler.tersDerle && secenekler.romYolu.empty()) {
+        throw std::invalid_argument("ters derleme icin ROM dosyasi belirtilmedi");
     }
     return secenekler;
 }
 
 void yardimYazdir()
 {
-    std::cout << "Kullanim: chip8 [secenekler] <rom_dosyasi>\n"
+    std::cout << "Kullanim: chip8 [secenekler] [rom_dosyasi]\n"
+                 "ROM verilmezse bos pencere acilir, .ch8 dosyasini pencereye surukleyin.\n"
                  "\n"
                  "Secenekler:\n"
                  "  -o, --olcek <1-40>       Pencere olcegi (varsayilan 12 -> 768x384)\n"
