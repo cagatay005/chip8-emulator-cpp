@@ -66,10 +66,14 @@ class Makine {
     void yazmaclarEsitseAtla(Komut komut); // 5XY0
     void yazmacaYukle(Komut komut);        // 6XNN
     void yazmacaEkle(Komut komut);         // 7XNN
+    void grup8(Komut komut);               // 8XYN, alt tabloya yönlendirir
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);
     static const std::array<KomutIsleyici, 16> ANA_TABLO;
+
+    // 8XYN alt tablosu: son hane (N) ile işlem seçilir
+    static const std::array<KomutIsleyici, 16> ARITMETIK_TABLO;
 
     std::array<std::uint8_t, BELLEK_BOYUTU> bellek_{};
 

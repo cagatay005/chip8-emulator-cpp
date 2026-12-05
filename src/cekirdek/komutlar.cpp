@@ -13,7 +13,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::yazmaclarEsitseAtla, // 5XY0
     &Makine::yazmacaYukle,        // 6XNN
     &Makine::yazmacaEkle,         // 7XNN
-    &Makine::bilinmeyenKomut,     // 8XYN
+    &Makine::grup8,               // 8XYN
     &Makine::bilinmeyenKomut,     // 9XY0
     &Makine::bilinmeyenKomut,     // ANNN
     &Makine::bilinmeyenKomut,     // BNNN
@@ -21,6 +21,26 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::bilinmeyenKomut,     // DXYN
     &Makine::bilinmeyenKomut,     // EX__
     &Makine::bilinmeyenKomut,     // FX__
+};
+
+// 8XYN alt tablosu (0x0 - 0xF)
+const std::array<Makine::KomutIsleyici, 16> Makine::ARITMETIK_TABLO = {
+    &Makine::bilinmeyenKomut, // 8XY0
+    &Makine::bilinmeyenKomut, // 8XY1
+    &Makine::bilinmeyenKomut, // 8XY2
+    &Makine::bilinmeyenKomut, // 8XY3
+    &Makine::bilinmeyenKomut, // 8XY4
+    &Makine::bilinmeyenKomut, // 8XY5
+    &Makine::bilinmeyenKomut, // 8XY6
+    &Makine::bilinmeyenKomut, // 8XY7
+    &Makine::bilinmeyenKomut, // -
+    &Makine::bilinmeyenKomut, // -
+    &Makine::bilinmeyenKomut, // -
+    &Makine::bilinmeyenKomut, // -
+    &Makine::bilinmeyenKomut, // -
+    &Makine::bilinmeyenKomut, // -
+    &Makine::bilinmeyenKomut, // 8XYE
+    &Makine::bilinmeyenKomut, // -
 };
 
 // Tanınmayan komut: şimdilik yok sayılır
@@ -109,6 +129,13 @@ void Makine::yazmacaYukle(Komut komut)
 void Makine::yazmacaEkle(Komut komut)
 {
     yazmaclar_[komut.x()] = static_cast<std::uint8_t>(yazmaclar_[komut.x()] + komut.nn());
+}
+
+// 8XYN: ikinci seviye atlama tablosu, ANA_TABLO ile aynı mantık
+void Makine::grup8(Komut komut)
+{
+    KomutIsleyici isleyici = ARITMETIK_TABLO[komut.n()];
+    (this->*isleyici)(komut);
 }
 
 } // namespace chip8
