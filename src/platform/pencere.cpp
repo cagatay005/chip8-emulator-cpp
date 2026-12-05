@@ -121,6 +121,11 @@ std::vector<Kisayol> Pencere::olaylariIsle(Makine& makine)
     return kisayollar;
 }
 
+void Pencere::basligiAyarla(const std::string& baslik)
+{
+    SDL_SetWindowTitle(pencere_, baslik.c_str());
+}
+
 void Pencere::ciz(const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran, bool tamponuGuncelle)
 {
     if (tamponuGuncelle) {

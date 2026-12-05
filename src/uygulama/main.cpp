@@ -11,6 +11,7 @@
 #include "uygulama/secenekler.hpp"
 
 #include <exception>
+#include <filesystem>
 #include <iostream>
 #include <stdexcept>
 
@@ -56,6 +57,8 @@ int main(int argc, char* argv[])
         chip8::Ses ses;
 
         chip8::Emulator emulator(makine, pencere, ses, secenekler.komutHizi);
+        emulator.bilgiAyarla(std::filesystem::path(secenekler.romYolu).filename().string(),
+                             secenekler.profilAdi);
         if (secenekler.adimAdim) {
             emulator.duraklatilmisBasla();
         }

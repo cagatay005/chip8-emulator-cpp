@@ -4,12 +4,17 @@
 #include "platform/pencere.hpp"
 #include "platform/ses.hpp"
 
+#include <string>
+
 namespace chip8 {
 
 // Ana döngü: olayları işler, işlemciyi ve zamanlayıcıları doğru hızda çalıştırır, ekranı çizer
 class Emulator {
   public:
     Emulator(Makine& makine, Pencere& pencere, Ses& ses, int komutHizi);
+
+    // Pencere başlığında gösterilecek bilgiler
+    void bilgiAyarla(const std::string& romAdi, const std::string& profilAdi);
 
     // Hata ayıklama: emülatör duraklatılmış başlar, N ile adım adım ilerlenir
     void duraklatilmisBasla();
@@ -20,6 +25,7 @@ class Emulator {
   private:
     void kareIsle();
     void kisayoluUygula(Kisayol kisayol);
+    void basligiGuncelle();
 
     Makine& makine_;
     Pencere& pencere_;
@@ -28,6 +34,10 @@ class Emulator {
     double komutBirikimi_ = 0; // karelere tam bölünmeyen komut kesirleri burada birikir
     bool duraklatildi_ = false;
     bool hataBildirildi_ = false;
+
+    std::string romAdi_;
+    std::string profilAdi_;
+    int fps_ = 0;
 };
 
 } // namespace chip8

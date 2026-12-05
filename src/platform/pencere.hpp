@@ -38,6 +38,8 @@ class Pencere {
     std::vector<Kisayol> olaylariIsle(Makine& makine);
     bool kapatildiMi() const { return kapatildi_; }
 
+    void basligiAyarla(const std::string& baslik);
+
     // CHIP-8 ekran tamponunu pencereye çizer.
     // tamponuGuncelle false ise doku değiştirilmez, son görüntü tekrar basılır.
     void ciz(const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran, bool tamponuGuncelle);

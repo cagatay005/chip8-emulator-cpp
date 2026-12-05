@@ -15,9 +15,38 @@ Emulator::Emulator(Makine& makine, Pencere& pencere, Ses& ses, int komutHizi)
 {
 }
 
+void Emulator::bilgiAyarla(const std::string& romAdi, const std::string& profilAdi)
+{
+    romAdi_ = romAdi;
+    profilAdi_ = profilAdi;
+    basligiGuncelle();
+}
+
+// Örnek: "CHIP-8 | pong.ch8 | cosmac | 700 komut/sn | 60 FPS | DURAKLATILDI"
+void Emulator::basligiGuncelle()
+{
+    std::string baslik = "CHIP-8";
+    if (!romAdi_.empty()) {
+        baslik += " | " + romAdi_;
+    }
+    if (!profilAdi_.empty()) {
+        baslik += " | " + profilAdi_;
+    }
+    baslik += " | " + std::to_string(komutHizi_) + " komut/sn";
+    baslik += " | " + std::to_string(fps_) + " FPS";
+
+    if (makine_.hataVar()) {
+        baslik += " | HATA";
+    } else if (duraklatildi_) {
+        baslik += " | DURAKLATILDI";
+    }
+    pencere_.basligiAyarla(baslik);
+}
+
 void Emulator::duraklatilmisBasla()
 {
     duraklatildi_ = true;
+    basligiGuncelle();
     std::cout << "Hata ayiklama modu: N = tek adim, P = devam\n" << durumDokumu(makine_);
 }
 
@@ -29,8 +58,21 @@ void Emulator::calistir()
     const Uint64 kareSuresi = frekans / ZAMANLAYICI_FREKANSI;
     Uint64 sonrakiKare = SDL_GetPerformanceCounter();
 
+    // FPS her saniye ölçülür ve başlığa yazılır
+    Uint64 olcumBaslangici = sonrakiKare;
+    Uint64 kareSayaci = 0;
+
     while (!pencere_.kapatildiMi()) {
         kareIsle();
+
+        ++kareSayaci;
+        Uint64 gecen = SDL_GetPerformanceCounter() - olcumBaslangici;
+        if (gecen >= frekans) {
+            fps_ = static_cast<int>((kareSayaci * frekans + gecen / 2) / gecen); // yuvarlanmış
+            kareSayaci = 0;
+            olcumBaslangici += gecen;
+            basligiGuncelle();
+        }
 
         sonrakiKare += kareSuresi;
         Uint64 simdi = SDL_GetPerformanceCounter();
@@ -50,6 +92,7 @@ void Emulator::kareIsle()
 {
     for (Kisayol kisayol : pencere_.olaylariIsle(makine_)) {
         kisayoluUygula(kisayol);
+        basligiGuncelle();
     }
 
     if (duraklatildi_) {
@@ -76,6 +119,7 @@ void Emulator::kareIsle()
         ses_.calsin(false);
         std::cerr << "HATA " << makine_.hataMesaji() << "\n"
                   << durumDokumu(makine_) << "F1 = yeniden baslat, ESC = cikis\n";
+        basligiGuncelle();
     }
 
     pencere_.ciz(makine_.ekran(), makine_.ekranDegistiMi());
