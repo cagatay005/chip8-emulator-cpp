@@ -56,6 +56,9 @@ int main(int argc, char* argv[])
         chip8::Ses ses;
 
         chip8::Emulator emulator(makine, pencere, ses, secenekler.komutHizi);
+        if (secenekler.adimAdim) {
+            emulator.duraklatilmisBasla();
+        }
         emulator.calistir();
     } catch (const std::exception& hata) {
         std::cerr << "Hata: " << hata.what() << "\n";

@@ -1,5 +1,6 @@
 #include "uygulama/emulator.hpp"
 
+#include "chip8/hata_ayiklayici.hpp"
 #include "chip8/sabitler.hpp"
 
 #include <SDL.h>
@@ -12,6 +13,12 @@ namespace chip8 {
 Emulator::Emulator(Makine& makine, Pencere& pencere, Ses& ses, int komutHizi)
     : makine_(makine), pencere_(pencere), ses_(ses), komutHizi_(komutHizi)
 {
+}
+
+void Emulator::duraklatilmisBasla()
+{
+    duraklatildi_ = true;
+    std::cout << "Hata ayiklama modu: N = tek adim, P = devam\n" << durumDokumu(makine_);
 }
 
 // Sabit adımlı döngü: her kare 1/60 saniye.
@@ -46,8 +53,10 @@ void Emulator::kareIsle()
     }
 
     if (duraklatildi_) {
+        // Adım atılınca ekran değişmiş olabilir
         ses_.calsin(false);
-        pencere_.ciz(makine_.ekran(), false);
+        pencere_.ciz(makine_.ekran(), makine_.ekranDegistiMi());
+        makine_.ekranCizildi();
         return;
     }
 
@@ -69,7 +78,18 @@ void Emulator::kisayoluUygula(Kisayol kisayol)
     switch (kisayol) {
     case Kisayol::Duraklat:
         duraklatildi_ = !duraklatildi_;
-        std::cout << (duraklatildi_ ? "Duraklatildi\n" : "Devam ediliyor\n");
+        if (duraklatildi_) {
+            std::cout << "Duraklatildi (N = tek adim)\n" << durumDokumu(makine_);
+        } else {
+            std::cout << "Devam ediliyor\n";
+        }
+        break;
+    case Kisayol::AdimAt:
+        // Sadece duraklatılmışken çalışır
+        if (duraklatildi_) {
+            makine_.adim();
+            std::cout << "----\n" << durumDokumu(makine_);
+        }
         break;
     case Kisayol::Sifirla:
         makine_.yenidenBaslat();

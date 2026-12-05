@@ -56,6 +56,7 @@ class Makine {
     std::uint16_t indeks() const { return indeks_; }
     std::uint16_t programSayaci() const { return programSayaci_; }
     std::uint8_t yiginIsaretcisi() const { return yiginIsaretcisi_; }
+    std::uint16_t yiginElemani(std::size_t sira) const { return yigin_[sira % YIGIN_DERINLIGI]; }
     std::uint8_t gecikmeZamanlayici() const { return gecikmeZamanlayici_; }
     std::uint8_t sesZamanlayici() const { return sesZamanlayici_; }
     std::uint8_t bellekOku(std::uint16_t adres) const;

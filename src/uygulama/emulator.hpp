@@ -11,6 +11,9 @@ class Emulator {
   public:
     Emulator(Makine& makine, Pencere& pencere, Ses& ses, int komutHizi);
 
+    // Hata ayıklama: emülatör duraklatılmış başlar, N ile adım adım ilerlenir
+    void duraklatilmisBasla();
+
     // Pencere kapanana kadar döner
     void calistir();
 

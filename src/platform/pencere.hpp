@@ -20,6 +20,7 @@ enum class Kisayol {
     Sifirla,   // F1
     Hizlandir, // Numpad + veya Page Up
     Yavaslat,  // Numpad - veya Page Down
+    AdimAt,    // N: duraklatılmışken tek komut çalıştırır
 };
 
 // SDL penceresi ve çizicisi. Kurucu açar, yıkıcı kapatır (RAII).

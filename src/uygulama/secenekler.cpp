@@ -62,6 +62,8 @@ Secenekler secenekleriOku(int argc, char* argv[])
             }
             secenekler.profilAdi = profil;
             ++i;
+        } else if (arguman == "-a" || arguman == "--adim") {
+            secenekler.adimAdim = true;
         } else if (arguman == "-d" || arguman == "--ters-derle") {
             secenekler.tersDerle = true;
         } else if (arguman == "--sar") {
@@ -96,6 +98,7 @@ void yardimYazdir()
                  "  -p, --profil <ad>        Uyumluluk profili: cosmac (varsayilan) veya modern\n"
                  "      --sar                Ekrandan tasan sprite'lari karsi kenara sar\n"
                  "  -d, --ters-derle         Pencere acmadan ROM'u assembly olarak listele\n"
+                 "  -a, --adim               Duraklatilmis basla, N ile adim adim ilerle\n"
                  "  -h, --yardim             Bu yardimi goster\n"
                  "\n"
                  "Tuslar:\n"
@@ -106,7 +109,8 @@ void yardimYazdir()
                  "  A 0 B F    Z X C V\n"
                  "\n"
                  "Kisayollar:\n"
-                 "  P                    Duraklat / devam\n"
+                 "  P                    Duraklat / devam (duraklatinca durum yazdirilir)\n"
+                 "  N                    Duraklatilmisken tek komut calistir\n"
                  "  F1                   ROM'u yeniden baslat\n"
                  "  Numpad + / Page Up   Hizlandir (+100 komut/sn)\n"
                  "  Numpad - / Page Down Yavaslat (-100 komut/sn)\n"
