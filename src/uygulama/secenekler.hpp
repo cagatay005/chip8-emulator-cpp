@@ -2,6 +2,7 @@
 
 #include "chip8/sabitler.hpp"
 #include "chip8/uyumluluk.hpp"
+#include "platform/renkler.hpp"
 
 #include <string>
 
@@ -14,6 +15,7 @@ struct Secenekler {
     int komutHizi = VARSAYILAN_KOMUT_HIZI; // saniyedeki komut sayısı
     Uyumluluk uyumluluk = Uyumluluk::cosmac();
     std::string profilAdi = "cosmac";
+    Renkler renkler;
     bool adimAdim = false;  // duraklatılmış başlar, N ile tek adım
     bool tersDerle = false; // pencere açmadan ROM'u konsola ters derler
     bool yardim = false;

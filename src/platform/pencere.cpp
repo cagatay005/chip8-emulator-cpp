@@ -9,16 +9,12 @@
 
 namespace chip8 {
 
-// Renkler (ARGB): açık pikseller sıcak beyaz, kapalı pikseller koyu gri
-static constexpr std::uint32_t ACIK_RENK = 0xFFE8E6D9;
-static constexpr std::uint32_t KAPALI_RENK = 0xFF141414;
-
 static std::runtime_error sdlHatasi(const std::string& mesaj)
 {
     return std::runtime_error(mesaj + ": " + SDL_GetError());
 }
 
-Pencere::Pencere(const std::string& baslik, int olcek)
+Pencere::Pencere(const std::string& baslik, int olcek, const Renkler& renkler) : renkler_(renkler)
 {
     if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) {
         throw sdlHatasi("SDL video baslatilamadi");
@@ -58,7 +54,7 @@ Pencere::Pencere(const std::string& baslik, int olcek)
         SDL_QuitSubSystem(SDL_INIT_VIDEO);
         throw sdlHatasi("Doku olusturulamadi");
     }
-    renkTamponu_.fill(KAPALI_RENK);
+    renkTamponu_.fill(renkler_.kapali);
 }
 
 Pencere::~Pencere()
@@ -129,7 +125,7 @@ void Pencere::ciz(const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran, bool tam
 {
     if (tamponuGuncelle) {
         for (std::size_t i = 0; i < PIKSEL_SAYISI; ++i) {
-            renkTamponu_[i] = ekran[i] ? ACIK_RENK : KAPALI_RENK;
+            renkTamponu_[i] = ekran[i] ? renkler_.acik : renkler_.kapali;
         }
         int satirBaytSayisi = static_cast<int>(EKRAN_GENISLIK * sizeof(std::uint32_t));
         SDL_UpdateTexture(doku_, nullptr, renkTamponu_.data(), satirBaytSayisi);

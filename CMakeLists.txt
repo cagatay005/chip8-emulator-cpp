@@ -75,6 +75,7 @@ if(CHIP8_ARAYUZ)
         src/platform/pencere.cpp
         src/platform/klavye.cpp
         src/platform/ses.cpp
+        src/platform/renkler.cpp
     )
     target_include_directories(chip8 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(chip8 PRIVATE chip8_cekirdek ${CHIP8_SDL_HEDEFI})

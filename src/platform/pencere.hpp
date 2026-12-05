@@ -2,6 +2,7 @@
 
 #include "chip8/makine.hpp"
 #include "chip8/sabitler.hpp"
+#include "platform/renkler.hpp"
 
 #include <array>
 #include <cstdint>
@@ -26,7 +27,7 @@ enum class Kisayol {
 // SDL penceresi ve çizicisi. Kurucu açar, yıkıcı kapatır (RAII).
 class Pencere {
   public:
-    Pencere(const std::string& baslik, int olcek);
+    Pencere(const std::string& baslik, int olcek, const Renkler& renkler = Renkler{});
     ~Pencere();
 
     Pencere(const Pencere&) = delete;
@@ -45,6 +46,8 @@ class Pencere {
     SDL_Window* pencere_ = nullptr;
     SDL_Renderer* cizici_ = nullptr;
     SDL_Texture* doku_ = nullptr;
+
+    Renkler renkler_;
 
     // Her piksel için 32 bit renk (ARGB)
     std::array<std::uint32_t, PIKSEL_SAYISI> renkTamponu_{};

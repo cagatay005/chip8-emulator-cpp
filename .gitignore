@@ -42,3 +42,6 @@ roms/*.c8
 
 # Save states
 *.c8s
+
+# Ters derleme çıktıları
+*.asm

@@ -51,7 +51,7 @@ int main(int argc, char* argv[])
                   << " bayt), profil: " << secenekler.profilAdi << ", hiz: " << secenekler.komutHizi
                   << " komut/sn\n";
 
-        chip8::Pencere pencere("CHIP-8", secenekler.olcek);
+        chip8::Pencere pencere("CHIP-8", secenekler.olcek, secenekler.renkler);
 
         chip8::Ses ses;
 

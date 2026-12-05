@@ -2,6 +2,8 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <utility>
+#include <vector>
 
 namespace chip8 {
 
@@ -35,6 +37,9 @@ Secenekler secenekleriOku(int argc, char* argv[])
     Secenekler secenekler;
     bool sar = false;
 
+    // Tek tek verilen renkler temadan sonra uygulanır (true = ön plan)
+    std::vector<std::pair<bool, std::uint32_t>> renkSecimleri;
+
     for (int i = 1; i < argc; ++i) {
         std::string arguman = argv[i];
         const char* sonraki = (i + 1 < argc) ? argv[i + 1] : nullptr;
@@ -66,6 +71,18 @@ Secenekler secenekleriOku(int argc, char* argv[])
             secenekler.adimAdim = true;
         } else if (arguman == "-d" || arguman == "--ters-derle") {
             secenekler.tersDerle = true;
+        } else if (arguman == "-t" || arguman == "--tema") {
+            if (!sonraki || !temaBul(sonraki, secenekler.renkler)) {
+                throw std::invalid_argument("gecersiz tema (klasik, yesil, amber, mavi, gameboy)");
+            }
+            ++i;
+        } else if (arguman == "--on-renk" || arguman == "--arka-renk") {
+            std::uint32_t renk = 0;
+            if (!sonraki || !renkCoz(sonraki, renk)) {
+                throw std::invalid_argument(arguman + " RRGGBB biciminde olmali (or. 33FF66)");
+            }
+            renkSecimleri.push_back({arguman == "--on-renk", renk});
+            ++i;
         } else if (arguman == "--sar") {
             sar = true;
         } else if (!arguman.empty() && arguman[0] == '-') {
@@ -77,9 +94,12 @@ Secenekler secenekleriOku(int argc, char* argv[])
         }
     }
 
-    // Profil hangi sırada verilirse verilsin --sar en son uygulanır
+    // Profil ve tema hangi sırada verilirse verilsin bu ayarlar en son uygulanır
     if (sar) {
         secenekler.uyumluluk.kenardaKirp = false;
+    }
+    for (const auto& [onPlan, renk] : renkSecimleri) {
+        (onPlan ? secenekler.renkler.acik : secenekler.renkler.kapali) = renk;
     }
 
     if (!secenekler.yardim && secenekler.romYolu.empty()) {
@@ -97,6 +117,9 @@ void yardimYazdir()
                  "  -s, --hiz <komut/sn>     Islemci hizi (varsayilan 700)\n"
                  "  -p, --profil <ad>        Uyumluluk profili: cosmac (varsayilan) veya modern\n"
                  "      --sar                Ekrandan tasan sprite'lari karsi kenara sar\n"
+                 "  -t, --tema <ad>          Renk temasi: klasik, yesil, amber, mavi, gameboy\n"
+                 "      --on-renk RRGGBB     Acik piksel rengi (or. 33FF66)\n"
+                 "      --arka-renk RRGGBB   Arka plan rengi (or. 000000)\n"
                  "  -d, --ters-derle         Pencere acmadan ROM'u assembly olarak listele\n"
                  "  -a, --adim               Duraklatilmis basla, N ile adim adim ilerle\n"
                  "  -h, --yardim             Bu yardimi goster\n"
