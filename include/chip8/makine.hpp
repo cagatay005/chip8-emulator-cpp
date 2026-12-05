@@ -94,6 +94,9 @@ class Makine {
     void tusBasiliysaAtla(Komut komut);       // EX9E
     void tusBasiliDegilseAtla(Komut komut);   // EXA1
     void grupF(Komut komut);                  // FXNN, alt tabloya yönlendirir
+    void gecikmeyiOku(Komut komut);           // FX07
+    void gecikmeyiAyarla(Komut komut);        // FX15
+    void sesiAyarla(Komut komut);             // FX18
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);

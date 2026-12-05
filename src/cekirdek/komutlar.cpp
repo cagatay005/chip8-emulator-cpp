@@ -49,6 +49,9 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ARITMETIK_TABLO = {
 const std::array<Makine::KomutIsleyici, 256> Makine::F_TABLO = [] {
     std::array<KomutIsleyici, 256> tablo{};
     tablo.fill(&Makine::bilinmeyenKomut);
+    tablo[0x07] = &Makine::gecikmeyiOku;    // FX07
+    tablo[0x15] = &Makine::gecikmeyiAyarla; // FX15
+    tablo[0x18] = &Makine::sesiAyarla;      // FX18
     return tablo;
 }();
 
@@ -321,6 +324,24 @@ void Makine::grupF(Komut komut)
 {
     KomutIsleyici isleyici = F_TABLO[komut.nn()];
     (this->*isleyici)(komut);
+}
+
+// FX07 - LD Vx, DT: VX = gecikme zamanlayıcısı
+void Makine::gecikmeyiOku(Komut komut)
+{
+    yazmaclar_[komut.x()] = gecikmeZamanlayici_;
+}
+
+// FX15 - LD DT, Vx: gecikme zamanlayıcısı = VX
+void Makine::gecikmeyiAyarla(Komut komut)
+{
+    gecikmeZamanlayici_ = yazmaclar_[komut.x()];
+}
+
+// FX18 - LD ST, Vx: ses zamanlayıcısı = VX (sıfırdan büyük olduğu sürece bip çalar)
+void Makine::sesiAyarla(Komut komut)
+{
+    sesZamanlayici_ = yazmaclar_[komut.x()];
 }
 
 } // namespace chip8
