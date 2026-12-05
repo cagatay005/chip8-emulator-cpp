@@ -27,6 +27,14 @@ class Makine {
     // Son yüklenen ROM'u baştan başlatır
     void yenidenBaslat();
 
+    // Durum kaydı (save state): makinenin tüm durumu bayt dizisine çevrilir.
+    // Uyumluluk ayarları ve basılı tuşlar kayda girmez.
+    std::vector<std::uint8_t> durumuKaydet() const;
+    void durumuYukle(const std::vector<std::uint8_t>& kayit); // hatalıysa std::runtime_error
+
+    void durumuDosyayaKaydet(const std::string& dosyaYolu) const;
+    void durumuDosyadanYukle(const std::string& dosyaYolu);
+
     // Tek bir getir-çöz-çalıştır adımı. Hata oluştuysa makine durur, adim() bir şey yapmaz.
     void adim();
 

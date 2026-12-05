@@ -26,6 +26,7 @@ endif()
 add_library(chip8_cekirdek STATIC
     src/cekirdek/makine.cpp
     src/cekirdek/komutlar.cpp
+    src/cekirdek/durum_kaydi.cpp
     src/hata_ayiklama/ters_derleyici.cpp
     src/hata_ayiklama/hata_ayiklayici.cpp
 )
@@ -102,6 +103,7 @@ if(CHIP8_TESTLER)
         testler/test_cizim_bellek.cpp
         testler/test_uyumluluk.cpp
         testler/test_ters_derleyici.cpp
+        testler/test_durum_kaydi.cpp
         # Komut satırı ayrıştırıcısı SDL'e bağımlı değil, testlerde de derlenir
         src/uygulama/secenekler.cpp
         src/platform/renkler.cpp
