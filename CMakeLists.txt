@@ -36,3 +36,16 @@ add_executable(chip8
 )
 target_link_libraries(chip8 PRIVATE chip8_cekirdek)
 target_compile_options(chip8 PRIVATE ${CHIP8_UYARILAR})
+
+# Testler
+option(CHIP8_TESTLER "Test programını derle" ON)
+if(CHIP8_TESTLER)
+    enable_testing()
+    add_executable(chip8_testler
+        testler/test_main.cpp
+        testler/test_makine.cpp
+    )
+    target_link_libraries(chip8_testler PRIVATE chip8_cekirdek)
+    target_compile_options(chip8_testler PRIVATE ${CHIP8_UYARILAR})
+    add_test(NAME chip8_testler COMMAND chip8_testler)
+endif()

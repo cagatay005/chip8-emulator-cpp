@@ -1,0 +1,62 @@
+#include "chip8/sabitler.hpp"
+#include "test_cercevesi.hpp"
+#include "yardimcilar.hpp"
+
+#include <stdexcept>
+
+using chip8::Makine;
+
+TEST(sifirlama_sonrasi_program_sayaci_0x200)
+{
+    Makine makine;
+    KONTROL_ESIT(0x200, makine.programSayaci());
+    KONTROL_ESIT(0, makine.indeks());
+    KONTROL_ESIT(0, makine.yiginIsaretcisi());
+}
+
+TEST(yazi_tipi_bellege_yuklenir)
+{
+    Makine makine;
+    // "0" karakterinin ilk satırı ve "F" karakterinin son satırı
+    KONTROL_ESIT(0xF0, makine.bellekOku(chip8::YAZITIPI_BASLANGIC));
+    KONTROL_ESIT(0x80, makine.bellekOku(chip8::YAZITIPI_BASLANGIC + 79));
+}
+
+TEST(rom_0x200_adresine_yuklenir)
+{
+    Makine makine = romlaBaslat({0x12, 0x34, 0x56});
+    KONTROL_ESIT(0x12, makine.bellekOku(0x200));
+    KONTROL_ESIT(0x56, makine.bellekOku(0x202));
+    KONTROL_ESIT(3, makine.romBoyutu());
+}
+
+TEST(bos_rom_hata_verir)
+{
+    Makine makine;
+    bool hataVerdi = false;
+    try {
+        makine.romYukle(std::vector<std::uint8_t>{});
+    } catch (const std::runtime_error&) {
+        hataVerdi = true;
+    }
+    KONTROL(hataVerdi);
+}
+
+TEST(cok_buyuk_rom_hata_verir)
+{
+    Makine makine;
+    bool hataVerdi = false;
+    try {
+        makine.romYukle(std::vector<std::uint8_t>(chip8::MAKS_ROM_BOYUTU + 1, 0));
+    } catch (const std::runtime_error&) {
+        hataVerdi = true;
+    }
+    KONTROL(hataVerdi);
+}
+
+TEST(getir_program_sayacini_2_artirir)
+{
+    Makine makine = romlaBaslat({0x60, 0x01, 0x61, 0x02});
+    adimAt(makine, 1);
+    KONTROL_ESIT(0x202, makine.programSayaci());
+}
