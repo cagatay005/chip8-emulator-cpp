@@ -1,3 +1,7 @@
+// SDL'in kendi main() sarmalayıcısını kullanmıyoruz
+#define SDL_MAIN_HANDLED
+#include <SDL.h>
+
 #include "chip8/makine.hpp"
 #include "chip8/sabitler.hpp"
 
@@ -22,7 +26,12 @@ static void ekraniYazdir(const chip8::Makine& makine)
 
 int main(int argc, char* argv[])
 {
-    std::cout << "CHIP-8 Emulatoru v0.1.0\n";
+    SDL_SetMainReady();
+
+    SDL_version surum;
+    SDL_GetVersion(&surum);
+    std::cout << "CHIP-8 Emulatoru v0.1.0 (SDL " << int(surum.major) << "." << int(surum.minor)
+              << "." << int(surum.patch) << ")\n";
 
     if (argc < 2) {
         std::cout << "Kullanim: chip8 <rom_dosyasi> [adim_sayisi]\n";

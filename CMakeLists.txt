@@ -30,12 +30,53 @@ add_library(chip8_cekirdek STATIC
 target_include_directories(chip8_cekirdek PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(chip8_cekirdek PRIVATE ${CHIP8_UYARILAR})
 
-# Çalıştırılabilir uygulama
-add_executable(chip8
-    src/uygulama/main.cpp
-)
-target_link_libraries(chip8 PRIVATE chip8_cekirdek)
-target_compile_options(chip8 PRIVATE ${CHIP8_UYARILAR})
+# Grafik arayüz (SDL2)
+option(CHIP8_ARAYUZ "SDL2 ile grafik arayüzlü emülatörü derle" ON)
+
+if(CHIP8_ARAYUZ)
+    # Önce sistemde kurulu SDL2 aranır, bulunamazsa kaynak kodu indirilip derlenir
+    find_package(SDL2 CONFIG QUIET)
+
+    if(NOT SDL2_FOUND)
+        message(STATUS "SDL2 bulunamadi, indiriliyor (ilk derleme biraz surebilir)...")
+        include(FetchContent)
+        if(POLICY CMP0135)
+            cmake_policy(SET CMP0135 NEW)
+        endif()
+        set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+        set(SDL_STATIC ON CACHE BOOL "" FORCE)
+        set(SDL_TEST OFF CACHE BOOL "" FORCE)
+        set(SDL2_DISABLE_INSTALL ON CACHE BOOL "" FORCE)
+        set(SDL2_DISABLE_UNINSTALL ON CACHE BOOL "" FORCE)
+        FetchContent_Declare(SDL2
+            URL https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+        )
+        FetchContent_MakeAvailable(SDL2)
+    endif()
+
+    # Hangi SDL2 hedefi varsa onu kullan
+    if(TARGET SDL2::SDL2)
+        set(CHIP8_SDL_HEDEFI SDL2::SDL2)
+    elseif(TARGET SDL2::SDL2-static)
+        set(CHIP8_SDL_HEDEFI SDL2::SDL2-static)
+    else()
+        message(FATAL_ERROR "SDL2 hedefi bulunamadi")
+    endif()
+
+    add_executable(chip8
+        src/uygulama/main.cpp
+    )
+    target_link_libraries(chip8 PRIVATE chip8_cekirdek ${CHIP8_SDL_HEDEFI})
+    target_compile_options(chip8 PRIVATE ${CHIP8_UYARILAR})
+
+    # Windows'ta paylaşımlı (DLL) SDL2 kullanılıyorsa SDL2.dll exe'nin yanına kopyalanır
+    if(WIN32 AND CHIP8_SDL_HEDEFI STREQUAL "SDL2::SDL2")
+        add_custom_command(TARGET chip8 POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_FILE:SDL2::SDL2> $<TARGET_FILE_DIR:chip8>
+        )
+    endif()
+endif()
 
 # Testler
 option(CHIP8_TESTLER "Test programını derle" ON)
