@@ -1,12 +1,29 @@
 #include "chip8/sabitler.hpp"
+#include "chip8/yazitipi.hpp"
 
 #include <iostream>
+
+// Yazı tipindeki bir karakteri konsola '#' ve '.' ile çizer
+static void karakteriYazdir(std::size_t karakter)
+{
+    std::size_t baslangic = karakter * chip8::YAZITIPI_KARAKTER_BOYUTU;
+
+    for (std::size_t satir = 0; satir < chip8::YAZITIPI_KARAKTER_BOYUTU; ++satir) {
+        std::uint8_t bayt = chip8::YAZITIPI[baslangic + satir];
+        for (int bit = 7; bit >= 4; --bit) {
+            std::cout << (((bayt >> bit) & 1) ? '#' : '.');
+        }
+        std::cout << '\n';
+    }
+}
 
 int main()
 {
     std::cout << "CHIP-8 Emulatoru v0.1.0\n";
     std::cout << "Bellek : " << chip8::BELLEK_BOYUTU << " bayt\n";
-    std::cout << "Ekran  : " << chip8::EKRAN_GENISLIK << "x" << chip8::EKRAN_YUKSEKLIK << "\n";
-    std::cout << "Henuz ROM calistirilamiyor, cekirdek yapim asamasinda.\n";
+    std::cout << "Ekran  : " << chip8::EKRAN_GENISLIK << "x" << chip8::EKRAN_YUKSEKLIK << "\n\n";
+
+    std::cout << "Yazi tipi ornegi (8):\n";
+    karakteriYazdir(8);
     return 0;
 }
