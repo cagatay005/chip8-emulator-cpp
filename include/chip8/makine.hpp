@@ -77,6 +77,7 @@ class Makine {
     void sagaKaydir(Komut komut);             // 8XY6
     void solaKaydir(Komut komut);             // 8XYE
     void yazmaclarFarkliysaAtla(Komut komut); // 9XY0
+    void indeksYukle(Komut komut);            // ANNN
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);
