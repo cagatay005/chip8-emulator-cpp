@@ -9,7 +9,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::atla,            // 1NNN
     &Makine::altProgramCagir, // 2NNN
     &Makine::esitseAtla,      // 3XNN
-    &Makine::bilinmeyenKomut, // 4XNN
+    &Makine::esitDegilseAtla, // 4XNN
     &Makine::bilinmeyenKomut, // 5XY0
     &Makine::bilinmeyenKomut, // 6XNN
     &Makine::bilinmeyenKomut, // 7XNN
@@ -75,6 +75,14 @@ void Makine::altProgramCagir(Komut komut)
 void Makine::esitseAtla(Komut komut)
 {
     if (yazmaclar_[komut.x()] == komut.nn()) {
+        komutuAtla();
+    }
+}
+
+// 4XNN - SNE: VX != NN ise sıradaki komutu atlar
+void Makine::esitDegilseAtla(Komut komut)
+{
+    if (yazmaclar_[komut.x()] != komut.nn()) {
         komutuAtla();
     }
 }
