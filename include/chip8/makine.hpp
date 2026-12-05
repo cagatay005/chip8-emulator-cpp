@@ -104,6 +104,8 @@ class Makine {
     void indekseEkle(Komut komut);            // FX1E
     void karakterAdresi(Komut komut);         // FX29
     void bcdYaz(Komut komut);                 // FX33
+    void yazmaclariKaydet(Komut komut);       // FX55
+    void yazmaclariYukle(Komut komut);        // FX65
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);

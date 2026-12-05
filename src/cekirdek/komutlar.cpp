@@ -49,13 +49,15 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ARITMETIK_TABLO = {
 const std::array<Makine::KomutIsleyici, 256> Makine::F_TABLO = [] {
     std::array<KomutIsleyici, 256> tablo{};
     tablo.fill(&Makine::bilinmeyenKomut);
-    tablo[0x07] = &Makine::gecikmeyiOku;    // FX07
-    tablo[0x0A] = &Makine::tusBekle;        // FX0A
-    tablo[0x15] = &Makine::gecikmeyiAyarla; // FX15
-    tablo[0x18] = &Makine::sesiAyarla;      // FX18
-    tablo[0x1E] = &Makine::indekseEkle;     // FX1E
-    tablo[0x29] = &Makine::karakterAdresi;  // FX29
-    tablo[0x33] = &Makine::bcdYaz;          // FX33
+    tablo[0x07] = &Makine::gecikmeyiOku;     // FX07
+    tablo[0x0A] = &Makine::tusBekle;         // FX0A
+    tablo[0x15] = &Makine::gecikmeyiAyarla;  // FX15
+    tablo[0x18] = &Makine::sesiAyarla;       // FX18
+    tablo[0x1E] = &Makine::indekseEkle;      // FX1E
+    tablo[0x29] = &Makine::karakterAdresi;   // FX29
+    tablo[0x33] = &Makine::bcdYaz;           // FX33
+    tablo[0x55] = &Makine::yazmaclariKaydet; // FX55
+    tablo[0x65] = &Makine::yazmaclariYukle;  // FX65
     return tablo;
 }();
 
@@ -398,6 +400,25 @@ void Makine::bcdYaz(Komut komut)
     bellegeYaz(static_cast<std::uint16_t>(indeks_ + 1),
                static_cast<std::uint8_t>((deger / 10) % 10));
     bellegeYaz(static_cast<std::uint16_t>(indeks_ + 2), static_cast<std::uint8_t>(deger % 10));
+}
+
+// FX55 - LD [I], Vx: V0..VX yazmaçlarını I adresinden itibaren belleğe kaydeder
+// Orijinal COSMAC VIP davranışı: işlem sonunda I = I + X + 1
+void Makine::yazmaclariKaydet(Komut komut)
+{
+    for (std::uint8_t i = 0; i <= komut.x(); ++i) {
+        bellegeYaz(static_cast<std::uint16_t>(indeks_ + i), yazmaclar_[i]);
+    }
+    indeks_ = static_cast<std::uint16_t>(indeks_ + komut.x() + 1);
+}
+
+// FX65 - LD Vx, [I]: I adresinden itibaren belleği V0..VX yazmaçlarına yükler
+void Makine::yazmaclariYukle(Komut komut)
+{
+    for (std::uint8_t i = 0; i <= komut.x(); ++i) {
+        yazmaclar_[i] = bellekOku(static_cast<std::uint16_t>(indeks_ + i));
+    }
+    indeks_ = static_cast<std::uint16_t>(indeks_ + komut.x() + 1);
 }
 
 } // namespace chip8
