@@ -30,9 +30,9 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ARITMETIK_TABLO = {
     &Makine::yazmacVe,        // 8XY2
     &Makine::yazmacOzelVeya,  // 8XY3
     &Makine::eldeIleTopla,    // 8XY4
-    &Makine::bilinmeyenKomut, // 8XY5
+    &Makine::oduncleCikar,    // 8XY5
     &Makine::bilinmeyenKomut, // 8XY6
-    &Makine::bilinmeyenKomut, // 8XY7
+    &Makine::terstenCikar,    // 8XY7
     &Makine::bilinmeyenKomut, // -
     &Makine::bilinmeyenKomut, // -
     &Makine::bilinmeyenKomut, // -
@@ -169,6 +169,24 @@ void Makine::eldeIleTopla(Komut komut)
     unsigned toplam = yazmaclar_[komut.x()] + yazmaclar_[komut.y()];
     yazmaclar_[komut.x()] = static_cast<std::uint8_t>(toplam & 0xFF);
     yazmaclar_[0xF] = toplam > 0xFF ? 1 : 0;
+}
+
+// 8XY5 - SUB: VX = VX - VY, ödünç alınmadıysa (VX >= VY) VF = 1
+void Makine::oduncleCikar(Komut komut)
+{
+    std::uint8_t vx = yazmaclar_[komut.x()];
+    std::uint8_t vy = yazmaclar_[komut.y()];
+    yazmaclar_[komut.x()] = static_cast<std::uint8_t>(vx - vy);
+    yazmaclar_[0xF] = vx >= vy ? 1 : 0;
+}
+
+// 8XY7 - SUBN: VX = VY - VX, ödünç alınmadıysa (VY >= VX) VF = 1
+void Makine::terstenCikar(Komut komut)
+{
+    std::uint8_t vx = yazmaclar_[komut.x()];
+    std::uint8_t vy = yazmaclar_[komut.y()];
+    yazmaclar_[komut.x()] = static_cast<std::uint8_t>(vy - vx);
+    yazmaclar_[0xF] = vy >= vx ? 1 : 0;
 }
 
 } // namespace chip8

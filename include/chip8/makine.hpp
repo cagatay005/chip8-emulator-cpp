@@ -72,6 +72,8 @@ class Makine {
     void yazmacVe(Komut komut);            // 8XY2
     void yazmacOzelVeya(Komut komut);      // 8XY3
     void eldeIleTopla(Komut komut);        // 8XY4
+    void oduncleCikar(Komut komut);        // 8XY5
+    void terstenCikar(Komut komut);        // 8XY7
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);
