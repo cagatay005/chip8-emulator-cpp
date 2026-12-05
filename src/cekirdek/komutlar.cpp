@@ -11,7 +11,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::esitseAtla,          // 3XNN
     &Makine::esitDegilseAtla,     // 4XNN
     &Makine::yazmaclarEsitseAtla, // 5XY0
-    &Makine::bilinmeyenKomut,     // 6XNN
+    &Makine::yazmacaYukle,        // 6XNN
     &Makine::bilinmeyenKomut,     // 7XNN
     &Makine::bilinmeyenKomut,     // 8XYN
     &Makine::bilinmeyenKomut,     // 9XY0
@@ -97,6 +97,12 @@ void Makine::yazmaclarEsitseAtla(Komut komut)
     if (yazmaclar_[komut.x()] == yazmaclar_[komut.y()]) {
         komutuAtla();
     }
+}
+
+// 6XNN - LD: VX = NN
+void Makine::yazmacaYukle(Komut komut)
+{
+    yazmaclar_[komut.x()] = komut.nn();
 }
 
 } // namespace chip8
