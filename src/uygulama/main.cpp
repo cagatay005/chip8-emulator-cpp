@@ -1,34 +1,46 @@
 #include "chip8/makine.hpp"
 #include "chip8/sabitler.hpp"
 
+#include <algorithm>
+#include <exception>
+#include <iomanip>
 #include <iostream>
 
-// Bellekteki yazı tipinden bir karakteri konsola '#' ve '.' ile çizer
-static void karakteriYazdir(const chip8::Makine& makine, std::uint16_t karakter)
+// ROM'un ilk baytlarını onaltılık olarak listeler
+static void romOnizle(const chip8::Makine& makine, std::size_t baytSayisi)
 {
-    auto baslangic = static_cast<std::uint16_t>(chip8::YAZITIPI_BASLANGIC +
-                                                karakter * chip8::YAZITIPI_KARAKTER_BOYUTU);
+    std::size_t sinir = std::min(baytSayisi, makine.romBoyutu());
 
-    for (std::uint16_t satir = 0; satir < chip8::YAZITIPI_KARAKTER_BOYUTU; ++satir) {
-        std::uint8_t bayt = makine.bellekOku(static_cast<std::uint16_t>(baslangic + satir));
-        for (int bit = 7; bit >= 4; --bit) {
-            std::cout << (((bayt >> bit) & 1) ? '#' : '.');
+    for (std::size_t i = 0; i < sinir; ++i) {
+        auto adres = static_cast<std::uint16_t>(chip8::PROGRAM_BASLANGIC + i);
+        if (i % 16 == 0) {
+            std::cout << "\n  " << std::hex << std::setw(3) << std::setfill('0') << adres << ": ";
         }
-        std::cout << '\n';
+        std::cout << std::hex << std::setw(2) << std::setfill('0')
+                  << static_cast<int>(makine.bellekOku(adres)) << ' ';
     }
+    std::cout << std::dec << "\n";
 }
 
-int main()
+int main(int argc, char* argv[])
 {
     std::cout << "CHIP-8 Emulatoru v0.1.0\n";
-    std::cout << "Bellek : " << chip8::BELLEK_BOYUTU << " bayt\n";
-    std::cout << "Ekran  : " << chip8::EKRAN_GENISLIK << "x" << chip8::EKRAN_YUKSEKLIK << "\n\n";
+
+    if (argc < 2) {
+        std::cout << "Kullanim: chip8 <rom_dosyasi>\n";
+        return 1;
+    }
 
     chip8::Makine makine;
-    std::cout << "Program sayaci baslangici: 0x" << std::hex << makine.programSayaci() << std::dec
-              << "\n\n";
+    try {
+        makine.romYukle(argv[1]);
+    } catch (const std::exception& hata) {
+        std::cerr << "Hata: " << hata.what() << "\n";
+        return 1;
+    }
 
-    std::cout << "Bellekten okunan yazi tipi (8):\n";
-    karakteriYazdir(makine, 8);
+    std::cout << "ROM yuklendi: " << argv[1] << " (" << makine.romBoyutu() << " bayt)\n";
+    std::cout << "Ilk 64 bayt:";
+    romOnizle(makine, 64);
     return 0;
 }

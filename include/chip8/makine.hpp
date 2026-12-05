@@ -4,6 +4,8 @@
 
 #include <array>
 #include <cstdint>
+#include <string>
+#include <vector>
 
 namespace chip8 {
 
@@ -15,6 +17,10 @@ class Makine {
     // Makineyi açılış durumuna getirir, yazı tipini belleğe yükler
     void sifirla();
 
+    // ROM'u 0x200 adresine yükler, hata olursa std::runtime_error fırlatır
+    void romYukle(const std::string& dosyaYolu);
+    void romYukle(const std::vector<std::uint8_t>& veri);
+
     // Durum okuma (ön yüz, testler ve hata ayıklayıcı için)
     std::uint8_t yazmac(std::size_t numara) const;
     std::uint16_t indeks() const { return indeks_; }
@@ -23,6 +29,7 @@ class Makine {
     std::uint8_t gecikmeZamanlayici() const { return gecikmeZamanlayici_; }
     std::uint8_t sesZamanlayici() const { return sesZamanlayici_; }
     std::uint8_t bellekOku(std::uint16_t adres) const;
+    std::size_t romBoyutu() const { return romBoyutu_; }
     const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran() const { return ekran_; }
 
   private:
@@ -42,6 +49,8 @@ class Makine {
 
     // Her eleman bir piksel: 0 = kapalı, 1 = açık
     std::array<std::uint8_t, PIKSEL_SAYISI> ekran_{};
+
+    std::size_t romBoyutu_ = 0;
 };
 
 } // namespace chip8

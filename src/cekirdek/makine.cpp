@@ -2,6 +2,9 @@
 #include "chip8/yazitipi.hpp"
 
 #include <algorithm>
+#include <fstream>
+#include <iterator>
+#include <stdexcept>
 
 namespace chip8 {
 
@@ -25,6 +28,35 @@ void Makine::sifirla()
 
     // Yazı tipi 0x050 adresinden itibaren belleğe kopyalanır
     std::copy(YAZITIPI.begin(), YAZITIPI.end(), bellek_.begin() + YAZITIPI_BASLANGIC);
+    romBoyutu_ = 0;
+}
+
+void Makine::romYukle(const std::string& dosyaYolu)
+{
+    std::ifstream dosya(dosyaYolu, std::ios::binary);
+    if (!dosya) {
+        throw std::runtime_error("ROM dosyasi acilamadi: " + dosyaYolu);
+    }
+
+    std::vector<std::uint8_t> veri((std::istreambuf_iterator<char>(dosya)),
+                                   std::istreambuf_iterator<char>());
+    romYukle(veri);
+}
+
+void Makine::romYukle(const std::vector<std::uint8_t>& veri)
+{
+    if (veri.empty()) {
+        throw std::runtime_error("ROM bos");
+    }
+    if (veri.size() > MAKS_ROM_BOYUTU) {
+        throw std::runtime_error("ROM cok buyuk: " + std::to_string(veri.size()) +
+                                 " bayt (en fazla " + std::to_string(MAKS_ROM_BOYUTU) + ")");
+    }
+
+    // Önceki programdan bir şey kalmasın diye önce sıfırla
+    sifirla();
+    std::copy(veri.begin(), veri.end(), bellek_.begin() + PROGRAM_BASLANGIC);
+    romBoyutu_ = veri.size();
 }
 
 std::uint8_t Makine::yazmac(std::size_t numara) const
