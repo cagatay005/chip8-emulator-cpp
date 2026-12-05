@@ -46,6 +46,7 @@ if(CHIP8_TESTLER)
         testler/test_makine.cpp
         testler/test_aritmetik.cpp
         testler/test_akis.cpp
+        testler/test_cizim_bellek.cpp
     )
     target_link_libraries(chip8_testler PRIVATE chip8_cekirdek)
     target_compile_options(chip8_testler PRIVATE ${CHIP8_UYARILAR})
