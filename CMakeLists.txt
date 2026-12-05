@@ -22,9 +22,16 @@ else()
     set(CHIP8_UYARILAR -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
 endif()
 
+# Çekirdek kütüphane: ekran/ses bağımlılığı yok, testlerde de kullanılır
+add_library(chip8_cekirdek STATIC
+    src/cekirdek/makine.cpp
+)
+target_include_directories(chip8_cekirdek PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(chip8_cekirdek PRIVATE ${CHIP8_UYARILAR})
+
+# Çalıştırılabilir uygulama
 add_executable(chip8
     src/uygulama/main.cpp
 )
-
-target_include_directories(chip8 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(chip8 PRIVATE chip8_cekirdek)
 target_compile_options(chip8 PRIVATE ${CHIP8_UYARILAR})
