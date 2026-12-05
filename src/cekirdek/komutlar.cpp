@@ -55,6 +55,7 @@ const std::array<Makine::KomutIsleyici, 256> Makine::F_TABLO = [] {
     tablo[0x18] = &Makine::sesiAyarla;      // FX18
     tablo[0x1E] = &Makine::indekseEkle;     // FX1E
     tablo[0x29] = &Makine::karakterAdresi;  // FX29
+    tablo[0x33] = &Makine::bcdYaz;          // FX33
     return tablo;
 }();
 
@@ -386,6 +387,17 @@ void Makine::karakterAdresi(Komut komut)
 {
     std::uint8_t karakter = yazmaclar_[komut.x()] & 0xF;
     indeks_ = static_cast<std::uint16_t>(YAZITIPI_BASLANGIC + karakter * YAZITIPI_KARAKTER_BOYUTU);
+}
+
+// FX33 - LD B, Vx: VX'in onluk basamaklarını belleğe yazar
+// Örnek: VX = 157  ->  [I] = 1, [I+1] = 5, [I+2] = 7
+void Makine::bcdYaz(Komut komut)
+{
+    std::uint8_t deger = yazmaclar_[komut.x()];
+    bellegeYaz(indeks_, static_cast<std::uint8_t>(deger / 100));
+    bellegeYaz(static_cast<std::uint16_t>(indeks_ + 1),
+               static_cast<std::uint8_t>((deger / 10) % 10));
+    bellegeYaz(static_cast<std::uint16_t>(indeks_ + 2), static_cast<std::uint8_t>(deger % 10));
 }
 
 } // namespace chip8

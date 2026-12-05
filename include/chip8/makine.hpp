@@ -60,6 +60,9 @@ class Makine {
     void yiginaIt(std::uint16_t adres);
     std::uint16_t yigindanCek();
 
+    // Adres 12 bite sarılarak belleğe yazar
+    void bellegeYaz(std::uint16_t adres, std::uint8_t deger);
+
     // Koşullu komutlar için sıradaki komutun üzerinden geçer
     void komutuAtla();
 
@@ -100,6 +103,7 @@ class Makine {
     void tusBekle(Komut komut);               // FX0A
     void indekseEkle(Komut komut);            // FX1E
     void karakterAdresi(Komut komut);         // FX29
+    void bcdYaz(Komut komut);                 // FX33
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);

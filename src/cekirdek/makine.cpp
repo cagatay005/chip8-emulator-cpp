@@ -132,4 +132,9 @@ std::uint8_t Makine::bellekOku(std::uint16_t adres) const
     return bellek_[adres & 0x0FFF];
 }
 
+void Makine::bellegeYaz(std::uint16_t adres, std::uint8_t deger)
+{
+    bellek_[adres & 0x0FFF] = deger;
+}
+
 } // namespace chip8
