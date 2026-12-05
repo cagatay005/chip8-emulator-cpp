@@ -2,6 +2,7 @@
 #include "chip8/yazitipi.hpp"
 
 #include <algorithm>
+#include <cstdio>
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
@@ -22,6 +23,7 @@ void Makine::sifirla()
     ekranDegisti_ = true;
     tuslar_.fill(false);
     bekleyenTus_ = -1;
+    hataMesaji_.clear();
 
     indeks_ = 0;
     programSayaci_ = PROGRAM_BASLANGIC;
@@ -90,6 +92,9 @@ Komut Makine::siradakiKomut() const
 
 void Makine::adim()
 {
+    if (hataVar()) {
+        return;
+    }
     Komut komut = getir();
     calistir(komut);
 }
@@ -111,10 +116,11 @@ void Makine::calistir(Komut komut)
     (this->*isleyici)(komut);
 }
 
-// Yığın dolu ya da boşsa işlem yapılmaz, böylece bellek dışına taşma olmaz
+// Yığın dolu ya da boşsa hata bildirilir, böylece bellek dışına taşma olmaz
 void Makine::yiginaIt(std::uint16_t adres)
 {
     if (yiginIsaretcisi_ >= YIGIN_DERINLIGI) {
+        hataBildir("Yigin tasmasi: 16 seviyeden fazla ic ice CALL");
         return;
     }
     yigin_[yiginIsaretcisi_++] = adres;
@@ -123,9 +129,18 @@ void Makine::yiginaIt(std::uint16_t adres)
 std::uint16_t Makine::yigindanCek()
 {
     if (yiginIsaretcisi_ == 0) {
+        hataBildir("Bos yigindan donus: CALL olmadan RET");
         return programSayaci_;
     }
     return yigin_[--yiginIsaretcisi_];
+}
+
+// Mesajın başına hatalı komutun adresi eklenir (program sayacı çoktan ilerlemiştir)
+void Makine::hataBildir(const std::string& mesaj)
+{
+    char adres[16];
+    std::snprintf(adres, sizeof(adres), "0x%03X: ", (programSayaci_ - 2) & 0x0FFF);
+    hataMesaji_ = adres + mesaj;
 }
 
 void Makine::tusBas(std::uint8_t tus)

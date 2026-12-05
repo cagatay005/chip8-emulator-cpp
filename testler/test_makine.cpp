@@ -72,3 +72,40 @@ TEST(yeniden_baslat_romu_bastan_calistirir)
     KONTROL_ESIT(0, makine.yazmac(1));
     KONTROL_ESIT(0x61, makine.bellekOku(0x200));
 }
+
+TEST(gecersiz_komut_makineyi_durdurur)
+{
+    Makine makine = romlaBaslat({0x61, 0x05, 0xE1, 0xFF, 0x62, 0x07});
+    adimAt(makine, 3);
+    KONTROL(makine.hataVar());
+    KONTROL(makine.hataMesaji().find("E1FF") != std::string::npos);
+    KONTROL(makine.hataMesaji().find("0x202") != std::string::npos);
+    // Hatadan sonraki komut çalışmamalı
+    KONTROL_ESIT(0, makine.yazmac(2));
+}
+
+TEST(bos_yigindan_donus_hata_verir)
+{
+    Makine makine = romlaBaslat({0x00, 0xEE});
+    adimAt(makine, 1);
+    KONTROL(makine.hataVar());
+}
+
+TEST(yigin_tasmasi_hata_verir)
+{
+    // 200: CALL 200 -> sonsuz özyineleme
+    Makine makine = romlaBaslat({0x22, 0x00});
+    adimAt(makine, 16);
+    KONTROL(!makine.hataVar());
+    adimAt(makine, 1);
+    KONTROL(makine.hataVar());
+}
+
+TEST(yeniden_baslat_hatayi_temizler)
+{
+    Makine makine = romlaBaslat({0xFF, 0xFF});
+    adimAt(makine, 1);
+    KONTROL(makine.hataVar());
+    makine.yenidenBaslat();
+    KONTROL(!makine.hataVar());
+}

@@ -27,8 +27,12 @@ class Makine {
     // Son yüklenen ROM'u baştan başlatır
     void yenidenBaslat();
 
-    // Tek bir getir-çöz-çalıştır adımı
+    // Tek bir getir-çöz-çalıştır adımı. Hata oluştuysa makine durur, adim() bir şey yapmaz.
     void adim();
+
+    // Geçersiz komut ya da yığın hatası olduysa açıklaması
+    bool hataVar() const { return !hataMesaji_.empty(); }
+    const std::string& hataMesaji() const { return hataMesaji_; }
 
     // Saniyede 60 kez çağrılır: sıfırdan büyük zamanlayıcılar birer azalır
     void zamanlayicilariGuncelle();
@@ -78,6 +82,9 @@ class Makine {
 
     // Adres 12 bite sarılarak belleğe yazar
     void bellegeYaz(std::uint16_t adres, std::uint8_t deger);
+
+    // Hatayı kaydeder ve makineyi durdurur
+    void hataBildir(const std::string& mesaj);
 
     // Koşullu komutlar için sıradaki komutun üzerinden geçer
     void komutuAtla();
@@ -158,6 +165,8 @@ class Makine {
     int bekleyenTus_ = -1;
 
     Uyumluluk uyumluluk_;
+
+    std::string hataMesaji_;
 
     std::size_t romBoyutu_ = 0;
     std::vector<std::uint8_t> rom_; // yeniden başlatmak için ROM'un kopyası

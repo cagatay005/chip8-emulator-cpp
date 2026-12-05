@@ -69,6 +69,15 @@ void Emulator::kareIsle()
     makine_.zamanlayicilariGuncelle();
     ses_.calsin(makine_.sesCaliyor());
 
+    // Hata olursa bir kez bildir ve duraklat; F1 ile ROM yeniden başlatılabilir
+    if (makine_.hataVar() && !hataBildirildi_) {
+        hataBildirildi_ = true;
+        duraklatildi_ = true;
+        ses_.calsin(false);
+        std::cerr << "HATA " << makine_.hataMesaji() << "\n"
+                  << durumDokumu(makine_) << "F1 = yeniden baslat, ESC = cikis\n";
+    }
+
     pencere_.ciz(makine_.ekran(), makine_.ekranDegistiMi());
     makine_.ekranCizildi();
 }
@@ -94,6 +103,8 @@ void Emulator::kisayoluUygula(Kisayol kisayol)
     case Kisayol::Sifirla:
         makine_.yenidenBaslat();
         komutBirikimi_ = 0;
+        hataBildirildi_ = false;
+        duraklatildi_ = false;
         std::cout << "ROM yeniden baslatildi\n";
         break;
     case Kisayol::Hizlandir:

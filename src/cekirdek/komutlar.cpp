@@ -1,5 +1,7 @@
 #include "chip8/makine.hpp"
 
+#include <cstdio>
+
 namespace chip8 {
 
 // Ana atlama tablosu (0x0 - 0xF)
@@ -61,10 +63,12 @@ const std::array<Makine::KomutIsleyici, 256> Makine::F_TABLO = [] {
     return tablo;
 }();
 
-// Tanınmayan komut: şimdilik yok sayılır
+// Tanınmayan komut: makine durdurulur
 void Makine::bilinmeyenKomut(Komut komut)
 {
-    (void)komut;
+    char mesaj[48];
+    std::snprintf(mesaj, sizeof(mesaj), "Gecersiz komut %04X", komut.ham);
+    hataBildir(mesaj);
 }
 
 // 0 grubu: 00E0 ve 00EE, diğerleri (0NNN) eski makine kodu çağrısıdır ve desteklenmez

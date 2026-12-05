@@ -27,6 +27,7 @@ class Emulator {
     int komutHizi_;            // saniyedeki komut sayısı
     double komutBirikimi_ = 0; // karelere tam bölünmeyen komut kesirleri burada birikir
     bool duraklatildi_ = false;
+    bool hataBildirildi_ = false;
 };
 
 } // namespace chip8
