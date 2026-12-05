@@ -1,6 +1,7 @@
 #include "platform/pencere.hpp"
 
 #include "chip8/sabitler.hpp"
+#include "platform/klavye.hpp"
 
 #include <SDL.h>
 
@@ -68,14 +69,32 @@ Pencere::~Pencere()
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
-void Pencere::olaylariIsle()
+void Pencere::olaylariIsle(Makine& makine)
 {
     SDL_Event olay;
     while (SDL_PollEvent(&olay)) {
         if (olay.type == SDL_QUIT) {
             kapatildi_ = true;
-        } else if (olay.type == SDL_KEYDOWN && olay.key.keysym.scancode == SDL_SCANCODE_ESCAPE) {
+            continue;
+        }
+        if (olay.type != SDL_KEYDOWN && olay.type != SDL_KEYUP) {
+            continue;
+        }
+
+        SDL_Scancode tarama = olay.key.keysym.scancode;
+        if (tarama == SDL_SCANCODE_ESCAPE) {
             kapatildi_ = true;
+            continue;
+        }
+
+        int tus = chip8Tusu(tarama);
+        if (tus < 0) {
+            continue;
+        }
+        if (olay.type == SDL_KEYDOWN) {
+            makine.tusBas(static_cast<std::uint8_t>(tus));
+        } else {
+            makine.tusBirak(static_cast<std::uint8_t>(tus));
         }
     }
 }

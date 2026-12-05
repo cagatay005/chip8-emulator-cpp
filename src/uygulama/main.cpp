@@ -28,7 +28,7 @@ int main(int argc, char* argv[])
         // Geçici döngü: her karede ~11 komut + 1 zamanlayıcı tıkı, yaklaşık 60 kare/sn
         const int kareBasinaKomut = chip8::VARSAYILAN_KOMUT_HIZI / chip8::ZAMANLAYICI_FREKANSI;
         while (!pencere.kapatildiMi()) {
-            pencere.olaylariIsle();
+            pencere.olaylariIsle(makine);
             for (int i = 0; i < kareBasinaKomut; ++i) {
                 makine.adim();
             }

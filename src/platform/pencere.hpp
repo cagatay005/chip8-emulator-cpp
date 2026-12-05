@@ -1,5 +1,6 @@
 #pragma once
 
+#include "chip8/makine.hpp"
 #include "chip8/sabitler.hpp"
 
 #include <array>
@@ -21,8 +22,8 @@ class Pencere {
     Pencere(const Pencere&) = delete;
     Pencere& operator=(const Pencere&) = delete;
 
-    // Bekleyen SDL olaylarını işler (kapatma, ESC)
-    void olaylariIsle();
+    // Bekleyen SDL olaylarını işler: kapatma, ESC ve CHIP-8 tuşları
+    void olaylariIsle(Makine& makine);
     bool kapatildiMi() const { return kapatildi_; }
 
     // CHIP-8 ekran tamponunu pencereye çizer.
