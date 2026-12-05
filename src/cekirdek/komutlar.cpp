@@ -71,15 +71,9 @@ void Makine::bilinmeyenKomut(Komut komut)
 void Makine::grup0(Komut komut)
 {
     switch (komut.ham) {
-    case 0x00E0:
-        ekraniTemizle(komut);
-        break;
-    case 0x00EE:
-        altProgramdanDon(komut);
-        break;
-    default:
-        bilinmeyenKomut(komut);
-        break;
+    case 0x00E0: ekraniTemizle(komut); break;
+    case 0x00EE: altProgramdanDon(komut); break;
+    default: bilinmeyenKomut(komut); break;
     }
 }
 
@@ -314,15 +308,9 @@ void Makine::spriteCiz(Komut komut)
 void Makine::grupE(Komut komut)
 {
     switch (komut.nn()) {
-    case 0x9E:
-        tusBasiliysaAtla(komut);
-        break;
-    case 0xA1:
-        tusBasiliDegilseAtla(komut);
-        break;
-    default:
-        bilinmeyenKomut(komut);
-        break;
+    case 0x9E: tusBasiliysaAtla(komut); break;
+    case 0xA1: tusBasiliDegilseAtla(komut); break;
+    default: bilinmeyenKomut(komut); break;
     }
 }
 

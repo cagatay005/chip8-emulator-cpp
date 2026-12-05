@@ -26,6 +26,7 @@ endif()
 add_library(chip8_cekirdek STATIC
     src/cekirdek/makine.cpp
     src/cekirdek/komutlar.cpp
+    src/hata_ayiklama/ters_derleyici.cpp
 )
 target_include_directories(chip8_cekirdek PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(chip8_cekirdek PRIVATE ${CHIP8_UYARILAR})

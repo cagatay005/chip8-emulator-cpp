@@ -73,22 +73,13 @@ Pencere::~Pencere()
 static bool kisayolMu(SDL_Scancode tarama, Kisayol& kisayol)
 {
     switch (tarama) {
-    case SDL_SCANCODE_P:
-        kisayol = Kisayol::Duraklat;
-        return true;
-    case SDL_SCANCODE_F1:
-        kisayol = Kisayol::Sifirla;
-        return true;
+    case SDL_SCANCODE_P: kisayol = Kisayol::Duraklat; return true;
+    case SDL_SCANCODE_F1: kisayol = Kisayol::Sifirla; return true;
     case SDL_SCANCODE_KP_PLUS:
-    case SDL_SCANCODE_PAGEUP:
-        kisayol = Kisayol::Hizlandir;
-        return true;
+    case SDL_SCANCODE_PAGEUP: kisayol = Kisayol::Hizlandir; return true;
     case SDL_SCANCODE_KP_MINUS:
-    case SDL_SCANCODE_PAGEDOWN:
-        kisayol = Kisayol::Yavaslat;
-        return true;
-    default:
-        return false;
+    case SDL_SCANCODE_PAGEDOWN: kisayol = Kisayol::Yavaslat; return true;
+    default: return false;
     }
 }
 

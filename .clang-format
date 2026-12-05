@@ -27,3 +27,6 @@ PointerAlignment: Left
 NamespaceIndentation: None
 SortIncludes: true
 IncludeBlocks: Preserve
+
+# "case X: return ...;" tek satırda kalabilir
+AllowShortCaseLabelsOnASingleLine: true
