@@ -40,16 +40,19 @@ if(CHIP8_ARAYUZ)
     if(NOT SDL2_FOUND)
         message(STATUS "SDL2 bulunamadi, indiriliyor (ilk derleme biraz surebilir)...")
         include(FetchContent)
-        if(POLICY CMP0135)
-            cmake_policy(SET CMP0135 NEW)
-        endif()
         set(SDL_SHARED OFF CACHE BOOL "" FORCE)
         set(SDL_STATIC ON CACHE BOOL "" FORCE)
         set(SDL_TEST OFF CACHE BOOL "" FORCE)
         set(SDL2_DISABLE_INSTALL ON CACHE BOOL "" FORCE)
         set(SDL2_DISABLE_UNINSTALL ON CACHE BOOL "" FORCE)
+
+        # İndirme git ile yapılır: bazı MinGW dağıtımlarındaki CMake'in
+        # sertifika deposu olmadığı için doğrudan HTTPS indirmesi başarısız olabiliyor
         FetchContent_Declare(SDL2
-            URL https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz
+            GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+            GIT_TAG release-2.30.9
+            GIT_SHALLOW TRUE
+            GIT_PROGRESS TRUE
         )
         FetchContent_MakeAvailable(SDL2)
     endif()
