@@ -41,6 +41,14 @@ class Makine {
 
   private:
     Komut getir();
+    void calistir(Komut komut);
+
+    // Komut işleyicileri, komutlar.cpp içinde tanımlı
+    void bilinmeyenKomut(Komut komut);
+
+    // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
+    using KomutIsleyici = void (Makine::*)(Komut);
+    static const std::array<KomutIsleyici, 16> ANA_TABLO;
 
     std::array<std::uint8_t, BELLEK_BOYUTU> bellek_{};
 

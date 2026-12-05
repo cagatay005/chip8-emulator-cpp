@@ -76,7 +76,14 @@ Komut Makine::siradakiKomut() const
 void Makine::adim()
 {
     Komut komut = getir();
-    (void)komut; // çözme ve çalıştırma bir sonraki adımda eklenecek
+    calistir(komut);
+}
+
+// Çöz + çalıştır: grup numarası tablodaki indekstir, if/switch zincirine gerek kalmaz
+void Makine::calistir(Komut komut)
+{
+    KomutIsleyici isleyici = ANA_TABLO[komut.grup()];
+    (this->*isleyici)(komut);
 }
 
 std::uint8_t Makine::yazmac(std::size_t numara) const
