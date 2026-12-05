@@ -6,8 +6,8 @@
 
 namespace chip8 {
 
-Emulator::Emulator(Makine& makine, Pencere& pencere, int komutHizi)
-    : makine_(makine), pencere_(pencere), komutHizi_(komutHizi)
+Emulator::Emulator(Makine& makine, Pencere& pencere, Ses& ses, int komutHizi)
+    : makine_(makine), pencere_(pencere), ses_(ses), komutHizi_(komutHizi)
 {
 }
 
@@ -47,6 +47,7 @@ void Emulator::kareIsle()
     }
 
     makine_.zamanlayicilariGuncelle();
+    ses_.calsin(makine_.sesCaliyor());
 
     pencere_.ciz(makine_.ekran(), makine_.ekranDegistiMi());
     makine_.ekranCizildi();

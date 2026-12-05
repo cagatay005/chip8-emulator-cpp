@@ -5,6 +5,7 @@
 #include "chip8/makine.hpp"
 #include "chip8/sabitler.hpp"
 #include "platform/pencere.hpp"
+#include "platform/ses.hpp"
 #include "uygulama/emulator.hpp"
 #include "uygulama/secenekler.hpp"
 
@@ -40,7 +41,9 @@ int main(int argc, char* argv[])
 
         chip8::Pencere pencere("CHIP-8", secenekler.olcek);
 
-        chip8::Emulator emulator(makine, pencere, secenekler.komutHizi);
+        chip8::Ses ses;
+
+        chip8::Emulator emulator(makine, pencere, ses, secenekler.komutHizi);
         emulator.calistir();
     } catch (const std::exception& hata) {
         std::cerr << "Hata: " << hata.what() << "\n";

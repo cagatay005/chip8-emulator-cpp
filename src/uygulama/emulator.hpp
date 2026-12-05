@@ -2,13 +2,14 @@
 
 #include "chip8/makine.hpp"
 #include "platform/pencere.hpp"
+#include "platform/ses.hpp"
 
 namespace chip8 {
 
 // Ana döngü: olayları işler, işlemciyi ve zamanlayıcıları doğru hızda çalıştırır, ekranı çizer
 class Emulator {
   public:
-    Emulator(Makine& makine, Pencere& pencere, int komutHizi);
+    Emulator(Makine& makine, Pencere& pencere, Ses& ses, int komutHizi);
 
     // Pencere kapanana kadar döner
     void calistir();
@@ -18,6 +19,7 @@ class Emulator {
 
     Makine& makine_;
     Pencere& pencere_;
+    Ses& ses_;
     int komutHizi_;            // saniyedeki komut sayısı
     double komutBirikimi_ = 0; // karelere tam bölünmeyen komut kesirleri burada birikir
 };
