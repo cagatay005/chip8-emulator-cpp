@@ -47,10 +47,15 @@ class Makine {
     Komut getir();
     void calistir(Komut komut);
 
+    // Çağrı yığını yardımcıları
+    void yiginaIt(std::uint16_t adres);
+    std::uint16_t yigindanCek();
+
     // Komut işleyicileri, komutlar.cpp içinde tanımlı
     void bilinmeyenKomut(Komut komut);
     void grup0(Komut komut);
-    void ekraniTemizle(Komut komut); // 00E0
+    void ekraniTemizle(Komut komut);    // 00E0
+    void altProgramdanDon(Komut komut); // 00EE
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);

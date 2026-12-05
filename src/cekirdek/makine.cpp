@@ -87,6 +87,23 @@ void Makine::calistir(Komut komut)
     (this->*isleyici)(komut);
 }
 
+// Yığın dolu ya da boşsa işlem yapılmaz, böylece bellek dışına taşma olmaz
+void Makine::yiginaIt(std::uint16_t adres)
+{
+    if (yiginIsaretcisi_ >= YIGIN_DERINLIGI) {
+        return;
+    }
+    yigin_[yiginIsaretcisi_++] = adres;
+}
+
+std::uint16_t Makine::yigindanCek()
+{
+    if (yiginIsaretcisi_ == 0) {
+        return programSayaci_;
+    }
+    return yigin_[--yiginIsaretcisi_];
+}
+
 std::uint8_t Makine::yazmac(std::size_t numara) const
 {
     return yazmaclar_[numara & 0xF];

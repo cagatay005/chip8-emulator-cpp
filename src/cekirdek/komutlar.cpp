@@ -36,6 +36,9 @@ void Makine::grup0(Komut komut)
     case 0x00E0:
         ekraniTemizle(komut);
         break;
+    case 0x00EE:
+        altProgramdanDon(komut);
+        break;
     default:
         bilinmeyenKomut(komut);
         break;
@@ -47,6 +50,12 @@ void Makine::ekraniTemizle(Komut)
 {
     ekran_.fill(0);
     ekranDegisti_ = true;
+}
+
+// 00EE - RET: alt programı çağıran yere geri döner
+void Makine::altProgramdanDon(Komut)
+{
+    programSayaci_ = yigindanCek();
 }
 
 } // namespace chip8
