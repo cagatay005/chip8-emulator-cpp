@@ -166,18 +166,27 @@ void Makine::yazmacKopyala(Komut komut)
 void Makine::yazmacVeya(Komut komut)
 {
     yazmaclar_[komut.x()] |= yazmaclar_[komut.y()];
+    if (uyumluluk_.vfSifirla) {
+        yazmaclar_[0xF] = 0;
+    }
 }
 
 // 8XY2 - AND: VX = VX & VY
 void Makine::yazmacVe(Komut komut)
 {
     yazmaclar_[komut.x()] &= yazmaclar_[komut.y()];
+    if (uyumluluk_.vfSifirla) {
+        yazmaclar_[0xF] = 0;
+    }
 }
 
 // 8XY3 - XOR: VX = VX ^ VY
 void Makine::yazmacOzelVeya(Komut komut)
 {
     yazmaclar_[komut.x()] ^= yazmaclar_[komut.y()];
+    if (uyumluluk_.vfSifirla) {
+        yazmaclar_[0xF] = 0;
+    }
 }
 
 // 8XY4 - ADD: VX = VX + VY, toplam 255'i geçerse VF = 1 (elde)
@@ -208,10 +217,10 @@ void Makine::terstenCikar(Komut komut)
 }
 
 // 8XY6 - SHR: VX = VY >> 1, dışarı kayan en düşük bit VF'ye yazılır
-// (Orijinal COSMAC VIP davranışı: kaynak VY'dir)
+// (modern yorumlayıcılarda kaynak VX'in kendisidir)
 void Makine::sagaKaydir(Komut komut)
 {
-    std::uint8_t deger = yazmaclar_[komut.y()];
+    std::uint8_t deger = yazmaclar_[uyumluluk_.kaydirmaVyKullanir ? komut.y() : komut.x()];
     yazmaclar_[komut.x()] = static_cast<std::uint8_t>(deger >> 1);
     yazmaclar_[0xF] = deger & 0x01;
 }
@@ -219,7 +228,7 @@ void Makine::sagaKaydir(Komut komut)
 // 8XYE - SHL: VX = VY << 1, dışarı kayan en yüksek bit VF'ye yazılır
 void Makine::solaKaydir(Komut komut)
 {
-    std::uint8_t deger = yazmaclar_[komut.y()];
+    std::uint8_t deger = yazmaclar_[uyumluluk_.kaydirmaVyKullanir ? komut.y() : komut.x()];
     yazmaclar_[komut.x()] = static_cast<std::uint8_t>(deger << 1);
     yazmaclar_[0xF] = (deger >> 7) & 0x01;
 }
@@ -243,9 +252,11 @@ void Makine::indeksYukle(Komut komut)
 }
 
 // BNNN - JP V0: NNN + V0 adresine atlar (programlarda atlama tablosu kurmak için)
+// SUPER-CHIP'te BXNN olarak çalışır: XNN + VX
 void Makine::konumaGoreAtla(Komut komut)
 {
-    programSayaci_ = static_cast<std::uint16_t>((komut.nnn() + yazmaclar_[0]) & 0x0FFF);
+    std::uint8_t yazmac = uyumluluk_.atlamaVxKullanir ? yazmaclar_[komut.x()] : yazmaclar_[0];
+    programSayaci_ = static_cast<std::uint16_t>((komut.nnn() + yazmac) & 0x0FFF);
 }
 
 // CXNN - RND: VX = rastgele bayt & NN
@@ -258,7 +269,7 @@ void Makine::rastgeleUret(Komut komut)
 
 // DXYN - DRW: I adresindeki N satırlık sprite'ı (VX, VY) konumuna çizer
 // Pikseller XOR ile çizilir; açık bir piksel kapanırsa VF = 1 (çarpışma)
-// Başlangıç konumu ekranın etrafından sarılır, taşan kısım kırpılır
+// Başlangıç konumu ekranın etrafından sarılır; taşan kısım kırpılır ya da karşı kenara sarılır
 void Makine::spriteCiz(Komut komut)
 {
     std::size_t baslangicX = yazmaclar_[komut.x()] % EKRAN_GENISLIK;
@@ -268,14 +279,20 @@ void Makine::spriteCiz(Komut komut)
     for (std::size_t satir = 0; satir < komut.n(); ++satir) {
         std::size_t y = baslangicY + satir;
         if (y >= EKRAN_YUKSEKLIK) {
-            break;
+            if (uyumluluk_.kenardaKirp) {
+                break;
+            }
+            y %= EKRAN_YUKSEKLIK;
         }
 
         std::uint8_t spriteBayti = bellekOku(static_cast<std::uint16_t>(indeks_ + satir));
         for (std::size_t sutun = 0; sutun < 8; ++sutun) {
             std::size_t x = baslangicX + sutun;
             if (x >= EKRAN_GENISLIK) {
-                break;
+                if (uyumluluk_.kenardaKirp) {
+                    break;
+                }
+                x %= EKRAN_GENISLIK;
             }
 
             bool spritePikseli = (spriteBayti >> (7 - sutun)) & 0x1;
@@ -403,13 +420,15 @@ void Makine::bcdYaz(Komut komut)
 }
 
 // FX55 - LD [I], Vx: V0..VX yazmaçlarını I adresinden itibaren belleğe kaydeder
-// Orijinal COSMAC VIP davranışı: işlem sonunda I = I + X + 1
+// Orijinal COSMAC VIP davranışında işlem sonunda I = I + X + 1 olur
 void Makine::yazmaclariKaydet(Komut komut)
 {
     for (std::uint8_t i = 0; i <= komut.x(); ++i) {
         bellegeYaz(static_cast<std::uint16_t>(indeks_ + i), yazmaclar_[i]);
     }
-    indeks_ = static_cast<std::uint16_t>(indeks_ + komut.x() + 1);
+    if (uyumluluk_.bellekIndeksiArtar) {
+        indeks_ = static_cast<std::uint16_t>(indeks_ + komut.x() + 1);
+    }
 }
 
 // FX65 - LD Vx, [I]: I adresinden itibaren belleği V0..VX yazmaçlarına yükler
@@ -418,7 +437,9 @@ void Makine::yazmaclariYukle(Komut komut)
     for (std::uint8_t i = 0; i <= komut.x(); ++i) {
         yazmaclar_[i] = bellekOku(static_cast<std::uint16_t>(indeks_ + i));
     }
-    indeks_ = static_cast<std::uint16_t>(indeks_ + komut.x() + 1);
+    if (uyumluluk_.bellekIndeksiArtar) {
+        indeks_ = static_cast<std::uint16_t>(indeks_ + komut.x() + 1);
+    }
 }
 
 } // namespace chip8

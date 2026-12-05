@@ -2,6 +2,7 @@
 
 #include "chip8/komut.hpp"
 #include "chip8/sabitler.hpp"
+#include "chip8/uyumluluk.hpp"
 
 #include <array>
 #include <cstdint>
@@ -37,6 +38,10 @@ class Makine {
 
     // Program sayacındaki komutu, makineyi değiştirmeden okur
     Komut siradakiKomut() const;
+
+    // Uyumluluk ayarları sıfırlamada değişmez
+    void uyumlulukAyarla(const Uyumluluk& uyumluluk) { uyumluluk_ = uyumluluk; }
+    const Uyumluluk& uyumluluk() const { return uyumluluk_; }
 
     // Tuş takımı: tuşlar 0x0 - 0xF arasında numaralanır
     void tusBas(std::uint8_t tus);
@@ -149,6 +154,8 @@ class Makine {
 
     // FX0A için: basılıp bırakılması beklenen tuş, -1 = yok
     int bekleyenTus_ = -1;
+
+    Uyumluluk uyumluluk_;
 
     std::size_t romBoyutu_ = 0;
     std::vector<std::uint8_t> rom_; // yeniden başlatmak için ROM'un kopyası
