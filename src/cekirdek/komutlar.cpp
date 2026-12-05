@@ -16,7 +16,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::grup8,                  // 8XYN
     &Makine::yazmaclarFarkliysaAtla, // 9XY0
     &Makine::indeksYukle,            // ANNN
-    &Makine::bilinmeyenKomut,        // BNNN
+    &Makine::konumaGoreAtla,         // BNNN
     &Makine::bilinmeyenKomut,        // CXNN
     &Makine::bilinmeyenKomut,        // DXYN
     &Makine::bilinmeyenKomut,        // EX__
@@ -222,6 +222,12 @@ void Makine::yazmaclarFarkliysaAtla(Komut komut)
 void Makine::indeksYukle(Komut komut)
 {
     indeks_ = komut.nnn();
+}
+
+// BNNN - JP V0: NNN + V0 adresine atlar (programlarda atlama tablosu kurmak için)
+void Makine::konumaGoreAtla(Komut komut)
+{
+    programSayaci_ = static_cast<std::uint16_t>((komut.nnn() + yazmaclar_[0]) & 0x0FFF);
 }
 
 } // namespace chip8
