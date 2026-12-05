@@ -21,6 +21,7 @@ void Makine::sifirla()
     ekran_.fill(0);
     ekranDegisti_ = true;
     tuslar_.fill(false);
+    bekleyenTus_ = -1;
 
     indeks_ = 0;
     programSayaci_ = PROGRAM_BASLANGIC;

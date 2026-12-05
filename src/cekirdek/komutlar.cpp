@@ -50,6 +50,7 @@ const std::array<Makine::KomutIsleyici, 256> Makine::F_TABLO = [] {
     std::array<KomutIsleyici, 256> tablo{};
     tablo.fill(&Makine::bilinmeyenKomut);
     tablo[0x07] = &Makine::gecikmeyiOku;    // FX07
+    tablo[0x0A] = &Makine::tusBekle;        // FX0A
     tablo[0x15] = &Makine::gecikmeyiAyarla; // FX15
     tablo[0x18] = &Makine::sesiAyarla;      // FX18
     return tablo;
@@ -342,6 +343,34 @@ void Makine::gecikmeyiAyarla(Komut komut)
 void Makine::sesiAyarla(Komut komut)
 {
     sesZamanlayici_ = yazmaclar_[komut.x()];
+}
+
+// FX0A - LD Vx, K: bir tuşa basılıp bırakılana kadar bekler, tuş numarasını VX'e yazar
+// Bekleme, program sayacını geri alıp aynı komutu tekrar çalıştırarak yapılır.
+// Böylece beklerken zamanlayıcılar ve ekran çalışmaya devam eder.
+void Makine::tusBekle(Komut komut)
+{
+    std::uint16_t buKomut = static_cast<std::uint16_t>((programSayaci_ - 2) & 0x0FFF);
+
+    if (bekleyenTus_ < 0) {
+        for (std::uint8_t tus = 0; tus < TUS_SAYISI; ++tus) {
+            if (tuslar_[tus]) {
+                bekleyenTus_ = tus;
+                break;
+            }
+        }
+        programSayaci_ = buKomut;
+        return;
+    }
+
+    // Tuş hâlâ basılıysa bırakılmasını bekle
+    if (tuslar_[static_cast<std::size_t>(bekleyenTus_)]) {
+        programSayaci_ = buKomut;
+        return;
+    }
+
+    yazmaclar_[komut.x()] = static_cast<std::uint8_t>(bekleyenTus_);
+    bekleyenTus_ = -1;
 }
 
 } // namespace chip8

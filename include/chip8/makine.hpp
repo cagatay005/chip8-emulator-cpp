@@ -97,6 +97,7 @@ class Makine {
     void gecikmeyiOku(Komut komut);           // FX07
     void gecikmeyiAyarla(Komut komut);        // FX15
     void sesiAyarla(Komut komut);             // FX18
+    void tusBekle(Komut komut);               // FX0A
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);
@@ -128,6 +129,9 @@ class Makine {
 
     // true = basılı
     std::array<bool, TUS_SAYISI> tuslar_{};
+
+    // FX0A için: basılıp bırakılması beklenen tuş, -1 = yok
+    int bekleyenTus_ = -1;
 
     std::size_t romBoyutu_ = 0;
 
