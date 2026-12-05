@@ -26,4 +26,5 @@ add_executable(chip8
     src/uygulama/main.cpp
 )
 
+target_include_directories(chip8 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(chip8 PRIVATE ${CHIP8_UYARILAR})
