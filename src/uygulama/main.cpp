@@ -39,8 +39,14 @@ int main(int argc, char* argv[])
 
     // Grafik arayüz gelene kadar ROM belirli sayıda adım çalıştırılıp ekran konsola basılır
     int adimSayisi = argc >= 3 ? std::stoi(argv[2]) : 1000;
+
+    // Zamanlayıcılar 60 Hz, işlemci saniyede ~700 komut: her ~11 komutta bir tık
+    const int tikBasinaKomut = chip8::VARSAYILAN_KOMUT_HIZI / chip8::ZAMANLAYICI_FREKANSI;
     for (int i = 0; i < adimSayisi; ++i) {
         makine.adim();
+        if ((i + 1) % tikBasinaKomut == 0) {
+            makine.zamanlayicilariGuncelle();
+        }
     }
 
     std::cout << "ROM: " << argv[1] << " (" << makine.romBoyutu() << " bayt), " << adimSayisi

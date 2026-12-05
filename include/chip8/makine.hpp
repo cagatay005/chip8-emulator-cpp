@@ -26,6 +26,12 @@ class Makine {
     // Tek bir getir-çöz-çalıştır adımı
     void adim();
 
+    // Saniyede 60 kez çağrılır: sıfırdan büyük zamanlayıcılar birer azalır
+    void zamanlayicilariGuncelle();
+
+    // Ses zamanlayıcısı çalışırken ön yüz bip sesi çalar
+    bool sesCaliyor() const { return sesZamanlayici_ > 0; }
+
     // Program sayacındaki komutu, makineyi değiştirmeden okur
     Komut siradakiKomut() const;
 

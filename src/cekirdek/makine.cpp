@@ -82,6 +82,16 @@ void Makine::adim()
     calistir(komut);
 }
 
+void Makine::zamanlayicilariGuncelle()
+{
+    if (gecikmeZamanlayici_ > 0) {
+        --gecikmeZamanlayici_;
+    }
+    if (sesZamanlayici_ > 0) {
+        --sesZamanlayici_;
+    }
+}
+
 // Çöz + çalıştır: grup numarası tablodaki indekstir, if/switch zincirine gerek kalmaz
 void Makine::calistir(Komut komut)
 {
