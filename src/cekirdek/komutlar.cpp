@@ -17,7 +17,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::yazmaclarFarkliysaAtla, // 9XY0
     &Makine::indeksYukle,            // ANNN
     &Makine::konumaGoreAtla,         // BNNN
-    &Makine::bilinmeyenKomut,        // CXNN
+    &Makine::rastgeleUret,           // CXNN
     &Makine::bilinmeyenKomut,        // DXYN
     &Makine::bilinmeyenKomut,        // EX__
     &Makine::bilinmeyenKomut,        // FX__
@@ -228,6 +228,14 @@ void Makine::indeksYukle(Komut komut)
 void Makine::konumaGoreAtla(Komut komut)
 {
     programSayaci_ = static_cast<std::uint16_t>((komut.nnn() + yazmaclar_[0]) & 0x0FFF);
+}
+
+// CXNN - RND: VX = rastgele bayt & NN
+void Makine::rastgeleUret(Komut komut)
+{
+    std::uniform_int_distribution<int> dagilim(0, 255);
+    auto sayi = static_cast<std::uint8_t>(dagilim(rastgele_));
+    yazmaclar_[komut.x()] = sayi & komut.nn();
 }
 
 } // namespace chip8

@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cstdint>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,9 @@ class Makine {
 
     // Program sayacındaki komutu, makineyi değiştirmeden okur
     Komut siradakiKomut() const;
+
+    // Testlerde aynı rastgele sayıları elde etmek için tohum ayarlanabilir
+    void rastgeleTohumAyarla(std::uint32_t tohum) { rastgele_.seed(tohum); }
 
     // Durum okuma (ön yüz, testler ve hata ayıklayıcı için)
     std::uint8_t yazmac(std::size_t numara) const;
@@ -79,6 +83,7 @@ class Makine {
     void yazmaclarFarkliysaAtla(Komut komut); // 9XY0
     void indeksYukle(Komut komut);            // ANNN
     void konumaGoreAtla(Komut komut);         // BNNN
+    void rastgeleUret(Komut komut);           // CXNN
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);
@@ -106,6 +111,8 @@ class Makine {
     bool ekranDegisti_ = true;
 
     std::size_t romBoyutu_ = 0;
+
+    std::mt19937 rastgele_{std::random_device{}()};
 };
 
 } // namespace chip8
