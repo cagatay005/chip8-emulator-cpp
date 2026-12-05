@@ -98,6 +98,7 @@ class Makine {
     void gecikmeyiAyarla(Komut komut);        // FX15
     void sesiAyarla(Komut komut);             // FX18
     void tusBekle(Komut komut);               // FX0A
+    void indekseEkle(Komut komut);            // FX1E
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);

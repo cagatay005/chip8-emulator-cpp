@@ -53,6 +53,7 @@ const std::array<Makine::KomutIsleyici, 256> Makine::F_TABLO = [] {
     tablo[0x0A] = &Makine::tusBekle;        // FX0A
     tablo[0x15] = &Makine::gecikmeyiAyarla; // FX15
     tablo[0x18] = &Makine::sesiAyarla;      // FX18
+    tablo[0x1E] = &Makine::indekseEkle;     // FX1E
     return tablo;
 }();
 
@@ -371,6 +372,12 @@ void Makine::tusBekle(Komut komut)
 
     yazmaclar_[komut.x()] = static_cast<std::uint8_t>(bekleyenTus_);
     bekleyenTus_ = -1;
+}
+
+// FX1E - ADD I, Vx: I += VX (VF değişmez)
+void Makine::indekseEkle(Komut komut)
+{
+    indeks_ = static_cast<std::uint16_t>(indeks_ + yazmaclar_[komut.x()]);
 }
 
 } // namespace chip8
