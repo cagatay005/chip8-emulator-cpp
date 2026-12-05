@@ -6,9 +6,11 @@
 #include "chip8/sabitler.hpp"
 #include "platform/pencere.hpp"
 #include "uygulama/emulator.hpp"
+#include "uygulama/secenekler.hpp"
 
 #include <exception>
 #include <iostream>
+#include <stdexcept>
 
 int main(int argc, char* argv[])
 {
@@ -18,18 +20,27 @@ int main(int argc, char* argv[])
     SDL_Init(SDL_INIT_TIMER);
     std::cout << "CHIP-8 Emulatoru v0.1.0\n";
 
-    if (argc < 2) {
-        std::cout << "Kullanim: chip8 <rom_dosyasi>\n";
+    chip8::Secenekler secenekler;
+    try {
+        secenekler = chip8::secenekleriOku(argc, argv);
+    } catch (const std::invalid_argument& hata) {
+        std::cerr << "Hata: " << hata.what() << "\n\n";
+        chip8::yardimYazdir();
         return 1;
+    }
+
+    if (secenekler.yardim) {
+        chip8::yardimYazdir();
+        return 0;
     }
 
     try {
         chip8::Makine makine;
-        makine.romYukle(argv[1]);
+        makine.romYukle(secenekler.romYolu);
 
-        chip8::Pencere pencere("CHIP-8", 12);
+        chip8::Pencere pencere("CHIP-8", secenekler.olcek);
 
-        chip8::Emulator emulator(makine, pencere, chip8::VARSAYILAN_KOMUT_HIZI);
+        chip8::Emulator emulator(makine, pencere, secenekler.komutHizi);
         emulator.calistir();
     } catch (const std::exception& hata) {
         std::cerr << "Hata: " << hata.what() << "\n";

@@ -69,6 +69,7 @@ if(CHIP8_ARAYUZ)
     add_executable(chip8
         src/uygulama/main.cpp
         src/uygulama/emulator.cpp
+        src/uygulama/secenekler.cpp
         src/platform/pencere.cpp
         src/platform/klavye.cpp
     )
