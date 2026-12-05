@@ -18,7 +18,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::indeksYukle,            // ANNN
     &Makine::konumaGoreAtla,         // BNNN
     &Makine::rastgeleUret,           // CXNN
-    &Makine::bilinmeyenKomut,        // DXYN
+    &Makine::spriteCiz,              // DXYN
     &Makine::bilinmeyenKomut,        // EX__
     &Makine::bilinmeyenKomut,        // FX__
 };
@@ -236,6 +236,43 @@ void Makine::rastgeleUret(Komut komut)
     std::uniform_int_distribution<int> dagilim(0, 255);
     auto sayi = static_cast<std::uint8_t>(dagilim(rastgele_));
     yazmaclar_[komut.x()] = sayi & komut.nn();
+}
+
+// DXYN - DRW: I adresindeki N satırlık sprite'ı (VX, VY) konumuna çizer
+// Pikseller XOR ile çizilir; açık bir piksel kapanırsa VF = 1 (çarpışma)
+// Başlangıç konumu ekranın etrafından sarılır, taşan kısım kırpılır
+void Makine::spriteCiz(Komut komut)
+{
+    std::size_t baslangicX = yazmaclar_[komut.x()] % EKRAN_GENISLIK;
+    std::size_t baslangicY = yazmaclar_[komut.y()] % EKRAN_YUKSEKLIK;
+    yazmaclar_[0xF] = 0;
+
+    for (std::size_t satir = 0; satir < komut.n(); ++satir) {
+        std::size_t y = baslangicY + satir;
+        if (y >= EKRAN_YUKSEKLIK) {
+            break;
+        }
+
+        std::uint8_t spriteBayti = bellekOku(static_cast<std::uint16_t>(indeks_ + satir));
+        for (std::size_t sutun = 0; sutun < 8; ++sutun) {
+            std::size_t x = baslangicX + sutun;
+            if (x >= EKRAN_GENISLIK) {
+                break;
+            }
+
+            bool spritePikseli = (spriteBayti >> (7 - sutun)) & 0x1;
+            if (!spritePikseli) {
+                continue;
+            }
+
+            std::uint8_t& piksel = ekran_[y * EKRAN_GENISLIK + x];
+            if (piksel) {
+                yazmaclar_[0xF] = 1;
+            }
+            piksel ^= 1;
+        }
+    }
+    ekranDegisti_ = true;
 }
 
 } // namespace chip8

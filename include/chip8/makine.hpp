@@ -84,6 +84,7 @@ class Makine {
     void indeksYukle(Komut komut);            // ANNN
     void konumaGoreAtla(Komut komut);         // BNNN
     void rastgeleUret(Komut komut);           // CXNN
+    void spriteCiz(Komut komut);              // DXYN
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);
