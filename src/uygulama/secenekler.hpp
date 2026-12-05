@@ -14,6 +14,7 @@ struct Secenekler {
     int komutHizi = VARSAYILAN_KOMUT_HIZI; // saniyedeki komut sayısı
     Uyumluluk uyumluluk = Uyumluluk::cosmac();
     std::string profilAdi = "cosmac";
+    bool tersDerle = false; // pencere açmadan ROM'u konsola ters derler
     bool yardim = false;
 };
 

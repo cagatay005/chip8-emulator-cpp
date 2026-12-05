@@ -4,6 +4,7 @@
 
 #include "chip8/makine.hpp"
 #include "chip8/sabitler.hpp"
+#include "chip8/ters_derleyici.hpp"
 #include "platform/pencere.hpp"
 #include "platform/ses.hpp"
 #include "uygulama/emulator.hpp"
@@ -39,6 +40,13 @@ int main(int argc, char* argv[])
         chip8::Makine makine;
         makine.uyumlulukAyarla(secenekler.uyumluluk);
         makine.romYukle(secenekler.romYolu);
+
+        if (secenekler.tersDerle) {
+            chip8::romuTersDerle(makine.rom(), std::cout);
+            SDL_Quit();
+            return 0;
+        }
+
         std::cout << "ROM: " << secenekler.romYolu << " (" << makine.romBoyutu()
                   << " bayt), profil: " << secenekler.profilAdi << ", hiz: " << secenekler.komutHizi
                   << " komut/sn\n";

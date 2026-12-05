@@ -62,6 +62,8 @@ Secenekler secenekleriOku(int argc, char* argv[])
             }
             secenekler.profilAdi = profil;
             ++i;
+        } else if (arguman == "-d" || arguman == "--ters-derle") {
+            secenekler.tersDerle = true;
         } else if (arguman == "--sar") {
             sar = true;
         } else if (!arguman.empty() && arguman[0] == '-') {
@@ -93,6 +95,7 @@ void yardimYazdir()
                  "  -s, --hiz <komut/sn>     Islemci hizi (varsayilan 700)\n"
                  "  -p, --profil <ad>        Uyumluluk profili: cosmac (varsayilan) veya modern\n"
                  "      --sar                Ekrandan tasan sprite'lari karsi kenara sar\n"
+                 "  -d, --ters-derle         Pencere acmadan ROM'u assembly olarak listele\n"
                  "  -h, --yardim             Bu yardimi goster\n"
                  "\n"
                  "Tuslar:\n"

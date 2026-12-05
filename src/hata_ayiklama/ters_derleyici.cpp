@@ -1,5 +1,7 @@
 #include "chip8/ters_derleyici.hpp"
 
+#include "chip8/sabitler.hpp"
+
 #include <cstdarg>
 #include <cstdio>
 
@@ -98,6 +100,21 @@ std::string tersDerle(Komut k)
 std::string tersDerlenmisSatir(std::uint16_t adres, Komut komut)
 {
     return bicimle("0x%03X  %04X  ", adres, komut.ham) + tersDerle(komut);
+}
+
+void romuTersDerle(const std::vector<std::uint8_t>& rom, std::ostream& cikti)
+{
+    std::size_t i = 0;
+    for (; i + 1 < rom.size(); i += 2) {
+        auto adres = static_cast<std::uint16_t>(PROGRAM_BASLANGIC + i);
+        cikti << tersDerlenmisSatir(adres, komutOlustur(rom[i], rom[i + 1])) << '\n';
+    }
+
+    // Tek sayıda bayt varsa son bayt veri olarak yazılır
+    if (i < rom.size()) {
+        auto adres = static_cast<unsigned>(PROGRAM_BASLANGIC + i);
+        cikti << bicimle("0x%03X  %02X    .DB 0x%02X", adres, rom[i], rom[i]) << '\n';
+    }
 }
 
 } // namespace chip8

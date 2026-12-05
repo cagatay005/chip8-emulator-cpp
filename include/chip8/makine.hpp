@@ -60,6 +60,7 @@ class Makine {
     std::uint8_t sesZamanlayici() const { return sesZamanlayici_; }
     std::uint8_t bellekOku(std::uint16_t adres) const;
     std::size_t romBoyutu() const { return romBoyutu_; }
+    const std::vector<std::uint8_t>& rom() const { return rom_; }
     const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran() const { return ekran_; }
 
     // Ekran değiştiyse ön yüz yeniden çizer, sonra bayrağı indirir
