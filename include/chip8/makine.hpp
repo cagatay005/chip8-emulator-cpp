@@ -65,6 +65,7 @@ class Makine {
     void esitDegilseAtla(Komut komut);     // 4XNN
     void yazmaclarEsitseAtla(Komut komut); // 5XY0
     void yazmacaYukle(Komut komut);        // 6XNN
+    void yazmacaEkle(Komut komut);         // 7XNN
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);

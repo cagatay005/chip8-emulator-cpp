@@ -12,7 +12,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::esitDegilseAtla,     // 4XNN
     &Makine::yazmaclarEsitseAtla, // 5XY0
     &Makine::yazmacaYukle,        // 6XNN
-    &Makine::bilinmeyenKomut,     // 7XNN
+    &Makine::yazmacaEkle,         // 7XNN
     &Makine::bilinmeyenKomut,     // 8XYN
     &Makine::bilinmeyenKomut,     // 9XY0
     &Makine::bilinmeyenKomut,     // ANNN
@@ -103,6 +103,12 @@ void Makine::yazmaclarEsitseAtla(Komut komut)
 void Makine::yazmacaYukle(Komut komut)
 {
     yazmaclar_[komut.x()] = komut.nn();
+}
+
+// 7XNN - ADD: VX += NN, taşma olursa 8 bitte başa sarar ve VF değişmez
+void Makine::yazmacaEkle(Komut komut)
+{
+    yazmaclar_[komut.x()] = static_cast<std::uint8_t>(yazmaclar_[komut.x()] + komut.nn());
 }
 
 } // namespace chip8
