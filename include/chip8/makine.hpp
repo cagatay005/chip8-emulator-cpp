@@ -29,6 +29,11 @@ class Makine {
     // Program sayacındaki komutu, makineyi değiştirmeden okur
     Komut siradakiKomut() const;
 
+    // Tuş takımı: tuşlar 0x0 - 0xF arasında numaralanır
+    void tusBas(std::uint8_t tus);
+    void tusBirak(std::uint8_t tus);
+    bool tusBasiliMi(std::uint8_t tus) const { return tuslar_[tus & 0xF]; }
+
     // Testlerde aynı rastgele sayıları elde etmek için tohum ayarlanabilir
     void rastgeleTohumAyarla(std::uint32_t tohum) { rastgele_.seed(tohum); }
 
@@ -110,6 +115,9 @@ class Makine {
     // Her eleman bir piksel: 0 = kapalı, 1 = açık
     std::array<std::uint8_t, PIKSEL_SAYISI> ekran_{};
     bool ekranDegisti_ = true;
+
+    // true = basılı
+    std::array<bool, TUS_SAYISI> tuslar_{};
 
     std::size_t romBoyutu_ = 0;
 

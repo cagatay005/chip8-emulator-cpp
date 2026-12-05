@@ -20,6 +20,7 @@ void Makine::sifirla()
     yigin_.fill(0);
     ekran_.fill(0);
     ekranDegisti_ = true;
+    tuslar_.fill(false);
 
     indeks_ = 0;
     programSayaci_ = PROGRAM_BASLANGIC;
@@ -102,6 +103,16 @@ std::uint16_t Makine::yigindanCek()
         return programSayaci_;
     }
     return yigin_[--yiginIsaretcisi_];
+}
+
+void Makine::tusBas(std::uint8_t tus)
+{
+    tuslar_[tus & 0xF] = true;
+}
+
+void Makine::tusBirak(std::uint8_t tus)
+{
+    tuslar_[tus & 0xF] = false;
 }
 
 void Makine::komutuAtla()
