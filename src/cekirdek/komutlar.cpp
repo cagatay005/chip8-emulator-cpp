@@ -54,6 +54,7 @@ const std::array<Makine::KomutIsleyici, 256> Makine::F_TABLO = [] {
     tablo[0x15] = &Makine::gecikmeyiAyarla; // FX15
     tablo[0x18] = &Makine::sesiAyarla;      // FX18
     tablo[0x1E] = &Makine::indekseEkle;     // FX1E
+    tablo[0x29] = &Makine::karakterAdresi;  // FX29
     return tablo;
 }();
 
@@ -378,6 +379,13 @@ void Makine::tusBekle(Komut komut)
 void Makine::indekseEkle(Komut komut)
 {
     indeks_ = static_cast<std::uint16_t>(indeks_ + yazmaclar_[komut.x()]);
+}
+
+// FX29 - LD F, Vx: I = VX'teki onaltılık rakamın (0-F) yazı tipi deseninin adresi
+void Makine::karakterAdresi(Komut komut)
+{
+    std::uint8_t karakter = yazmaclar_[komut.x()] & 0xF;
+    indeks_ = static_cast<std::uint16_t>(YAZITIPI_BASLANGIC + karakter * YAZITIPI_KARAKTER_BOYUTU);
 }
 
 } // namespace chip8
