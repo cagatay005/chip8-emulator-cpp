@@ -1,16 +1,16 @@
 #include "chip8/makine.hpp"
 #include "chip8/sabitler.hpp"
-#include "chip8/yazitipi.hpp"
 
 #include <iostream>
 
-// Yazı tipindeki bir karakteri konsola '#' ve '.' ile çizer
-static void karakteriYazdir(std::size_t karakter)
+// Bellekteki yazı tipinden bir karakteri konsola '#' ve '.' ile çizer
+static void karakteriYazdir(const chip8::Makine& makine, std::uint16_t karakter)
 {
-    std::size_t baslangic = karakter * chip8::YAZITIPI_KARAKTER_BOYUTU;
+    auto baslangic = static_cast<std::uint16_t>(chip8::YAZITIPI_BASLANGIC +
+                                                karakter * chip8::YAZITIPI_KARAKTER_BOYUTU);
 
-    for (std::size_t satir = 0; satir < chip8::YAZITIPI_KARAKTER_BOYUTU; ++satir) {
-        std::uint8_t bayt = chip8::YAZITIPI[baslangic + satir];
+    for (std::uint16_t satir = 0; satir < chip8::YAZITIPI_KARAKTER_BOYUTU; ++satir) {
+        std::uint8_t bayt = makine.bellekOku(static_cast<std::uint16_t>(baslangic + satir));
         for (int bit = 7; bit >= 4; --bit) {
             std::cout << (((bayt >> bit) & 1) ? '#' : '.');
         }
@@ -28,7 +28,7 @@ int main()
     std::cout << "Program sayaci baslangici: 0x" << std::hex << makine.programSayaci() << std::dec
               << "\n\n";
 
-    std::cout << "Yazi tipi ornegi (8):\n";
-    karakteriYazdir(8);
+    std::cout << "Bellekten okunan yazi tipi (8):\n";
+    karakteriYazdir(makine, 8);
     return 0;
 }

@@ -12,6 +12,9 @@ class Makine {
   public:
     Makine();
 
+    // Makineyi açılış durumuna getirir, yazı tipini belleğe yükler
+    void sifirla();
+
     // Durum okuma (ön yüz, testler ve hata ayıklayıcı için)
     std::uint8_t yazmac(std::size_t numara) const;
     std::uint16_t indeks() const { return indeks_; }
