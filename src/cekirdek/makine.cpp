@@ -59,6 +59,26 @@ void Makine::romYukle(const std::vector<std::uint8_t>& veri)
     romBoyutu_ = veri.size();
 }
 
+// Getir: program sayacındaki iki baytı okur ve sayacı bir sonraki komuta ilerletir
+Komut Makine::getir()
+{
+    Komut komut = siradakiKomut();
+    programSayaci_ = static_cast<std::uint16_t>((programSayaci_ + 2) & 0x0FFF);
+    return komut;
+}
+
+Komut Makine::siradakiKomut() const
+{
+    return komutOlustur(bellekOku(programSayaci_),
+                        bellekOku(static_cast<std::uint16_t>(programSayaci_ + 1)));
+}
+
+void Makine::adim()
+{
+    Komut komut = getir();
+    (void)komut; // çözme ve çalıştırma bir sonraki adımda eklenecek
+}
+
 std::uint8_t Makine::yazmac(std::size_t numara) const
 {
     return yazmaclar_[numara & 0xF];

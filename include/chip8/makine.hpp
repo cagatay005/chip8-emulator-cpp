@@ -1,5 +1,6 @@
 #pragma once
 
+#include "chip8/komut.hpp"
 #include "chip8/sabitler.hpp"
 
 #include <array>
@@ -21,6 +22,12 @@ class Makine {
     void romYukle(const std::string& dosyaYolu);
     void romYukle(const std::vector<std::uint8_t>& veri);
 
+    // Tek bir getir-çöz-çalıştır adımı
+    void adim();
+
+    // Program sayacındaki komutu, makineyi değiştirmeden okur
+    Komut siradakiKomut() const;
+
     // Durum okuma (ön yüz, testler ve hata ayıklayıcı için)
     std::uint8_t yazmac(std::size_t numara) const;
     std::uint16_t indeks() const { return indeks_; }
@@ -33,6 +40,8 @@ class Makine {
     const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran() const { return ekran_; }
 
   private:
+    Komut getir();
+
     std::array<std::uint8_t, BELLEK_BOYUTU> bellek_{};
 
     // V0..VF genel amaçlı yazmaçlar, VF aynı zamanda bayrak yazmacı

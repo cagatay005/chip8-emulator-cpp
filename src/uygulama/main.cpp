@@ -44,13 +44,14 @@ int main(int argc, char* argv[])
     std::cout << "Ilk 64 bayt:";
     romOnizle(makine, 64);
 
-    // İlk komutun alanlarını çözüp göster
-    auto ilk = chip8::komutOlustur(makine.bellekOku(chip8::PROGRAM_BASLANGIC),
-                                   makine.bellekOku(chip8::PROGRAM_BASLANGIC + 1));
-    std::cout << std::hex << std::uppercase;
-    std::cout << "\nIlk komut: " << std::setw(4) << std::setfill('0') << ilk.ham << "\n";
-    std::cout << "  grup=" << int(ilk.grup()) << " x=" << int(ilk.x()) << " y=" << int(ilk.y())
-              << " n=" << int(ilk.n()) << " nn=" << int(ilk.nn()) << " nnn=" << ilk.nnn() << "\n";
+    // İlk birkaç komutu getir ve program sayacının ilerleyişini göster
+    std::cout << std::hex << std::uppercase << std::setfill('0') << "\n";
+    for (int i = 0; i < 4; ++i) {
+        chip8::Komut komut = makine.siradakiKomut();
+        std::cout << "PC=" << std::setw(3) << makine.programSayaci() << "  komut=" << std::setw(4)
+                  << komut.ham << "  grup=" << int(komut.grup()) << "\n";
+        makine.adim();
+    }
     std::cout << std::dec << std::nouppercase;
     return 0;
 }
