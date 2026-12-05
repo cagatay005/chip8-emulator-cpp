@@ -56,6 +56,7 @@ class Makine {
     void grup0(Komut komut);
     void ekraniTemizle(Komut komut);    // 00E0
     void altProgramdanDon(Komut komut); // 00EE
+    void atla(Komut komut);             // 1NNN
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);

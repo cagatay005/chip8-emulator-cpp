@@ -6,7 +6,7 @@ namespace chip8 {
 // Henüz yazılmamış komut grupları bilinmeyenKomut'a gider.
 const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::grup0,           // 0___
-    &Makine::bilinmeyenKomut, // 1NNN
+    &Makine::atla,            // 1NNN
     &Makine::bilinmeyenKomut, // 2NNN
     &Makine::bilinmeyenKomut, // 3XNN
     &Makine::bilinmeyenKomut, // 4XNN
@@ -56,6 +56,12 @@ void Makine::ekraniTemizle(Komut)
 void Makine::altProgramdanDon(Komut)
 {
     programSayaci_ = yigindanCek();
+}
+
+// 1NNN - JP: NNN adresine atlar
+void Makine::atla(Komut komut)
+{
+    programSayaci_ = komut.nnn();
 }
 
 } // namespace chip8
