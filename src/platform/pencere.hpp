@@ -1,9 +1,14 @@
 #pragma once
 
+#include "chip8/sabitler.hpp"
+
+#include <array>
+#include <cstdint>
 #include <string>
 
 struct SDL_Window;
 struct SDL_Renderer;
+struct SDL_Texture;
 
 namespace chip8 {
 
@@ -20,12 +25,17 @@ class Pencere {
     void olaylariIsle();
     bool kapatildiMi() const { return kapatildi_; }
 
-    // Bir kareyi ekrana basar
-    void goster();
+    // CHIP-8 ekran tamponunu pencereye çizer.
+    // tamponuGuncelle false ise doku değiştirilmez, son görüntü tekrar basılır.
+    void ciz(const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran, bool tamponuGuncelle);
 
   private:
     SDL_Window* pencere_ = nullptr;
     SDL_Renderer* cizici_ = nullptr;
+    SDL_Texture* doku_ = nullptr;
+
+    // Her piksel için 32 bit renk (ARGB)
+    std::array<std::uint32_t, PIKSEL_SAYISI> renkTamponu_{};
     bool kapatildi_ = false;
 };
 

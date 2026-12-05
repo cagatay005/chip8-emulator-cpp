@@ -8,6 +8,10 @@
 
 namespace chip8 {
 
+// Renkler (ARGB): açık pikseller sıcak beyaz, kapalı pikseller koyu gri
+static constexpr std::uint32_t ACIK_RENK = 0xFFE8E6D9;
+static constexpr std::uint32_t KAPALI_RENK = 0xFF141414;
+
 static std::runtime_error sdlHatasi(const std::string& mesaj)
 {
     return std::runtime_error(mesaj + ": " + SDL_GetError());
@@ -43,10 +47,22 @@ Pencere::Pencere(const std::string& baslik, int olcek)
     // Çizim hep 64x32 mantıksal boyutta yapılır, SDL pencereye göre ölçekler
     SDL_RenderSetLogicalSize(cizici_, static_cast<int>(EKRAN_GENISLIK),
                              static_cast<int>(EKRAN_YUKSEKLIK));
+
+    // Ekran tamponu her karede bu dokuya kopyalanıp pencereye gerilir
+    doku_ = SDL_CreateTexture(cizici_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+                              static_cast<int>(EKRAN_GENISLIK), static_cast<int>(EKRAN_YUKSEKLIK));
+    if (!doku_) {
+        SDL_DestroyRenderer(cizici_);
+        SDL_DestroyWindow(pencere_);
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        throw sdlHatasi("Doku olusturulamadi");
+    }
+    renkTamponu_.fill(KAPALI_RENK);
 }
 
 Pencere::~Pencere()
 {
+    SDL_DestroyTexture(doku_);
     SDL_DestroyRenderer(cizici_);
     SDL_DestroyWindow(pencere_);
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
@@ -64,10 +80,19 @@ void Pencere::olaylariIsle()
     }
 }
 
-void Pencere::goster()
+void Pencere::ciz(const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran, bool tamponuGuncelle)
 {
-    SDL_SetRenderDrawColor(cizici_, 0x10, 0x10, 0x10, 0xFF);
+    if (tamponuGuncelle) {
+        for (std::size_t i = 0; i < PIKSEL_SAYISI; ++i) {
+            renkTamponu_[i] = ekran[i] ? ACIK_RENK : KAPALI_RENK;
+        }
+        int satirBaytSayisi = static_cast<int>(EKRAN_GENISLIK * sizeof(std::uint32_t));
+        SDL_UpdateTexture(doku_, nullptr, renkTamponu_.data(), satirBaytSayisi);
+    }
+
+    SDL_SetRenderDrawColor(cizici_, 0, 0, 0, 0xFF);
     SDL_RenderClear(cizici_);
+    SDL_RenderCopy(cizici_, doku_, nullptr, nullptr);
     SDL_RenderPresent(cizici_);
 }
 

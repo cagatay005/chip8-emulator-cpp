@@ -33,7 +33,8 @@ int main(int argc, char* argv[])
                 makine.adim();
             }
             makine.zamanlayicilariGuncelle();
-            pencere.goster();
+            pencere.ciz(makine.ekran(), makine.ekranDegistiMi());
+            makine.ekranCizildi();
             SDL_Delay(16);
         }
     } catch (const std::exception& hata) {
