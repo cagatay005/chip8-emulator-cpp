@@ -57,12 +57,13 @@ class Makine {
     // Komut işleyicileri, komutlar.cpp içinde tanımlı
     void bilinmeyenKomut(Komut komut);
     void grup0(Komut komut);
-    void ekraniTemizle(Komut komut);    // 00E0
-    void altProgramdanDon(Komut komut); // 00EE
-    void atla(Komut komut);             // 1NNN
-    void altProgramCagir(Komut komut);  // 2NNN
-    void esitseAtla(Komut komut);       // 3XNN
-    void esitDegilseAtla(Komut komut);  // 4XNN
+    void ekraniTemizle(Komut komut);       // 00E0
+    void altProgramdanDon(Komut komut);    // 00EE
+    void atla(Komut komut);                // 1NNN
+    void altProgramCagir(Komut komut);     // 2NNN
+    void esitseAtla(Komut komut);          // 3XNN
+    void esitDegilseAtla(Komut komut);     // 4XNN
+    void yazmaclarEsitseAtla(Komut komut); // 5XY0
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);

@@ -5,22 +5,22 @@ namespace chip8 {
 // Ana atlama tablosu (0x0 - 0xF)
 // Henüz yazılmamış komut grupları bilinmeyenKomut'a gider.
 const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
-    &Makine::grup0,           // 0___
-    &Makine::atla,            // 1NNN
-    &Makine::altProgramCagir, // 2NNN
-    &Makine::esitseAtla,      // 3XNN
-    &Makine::esitDegilseAtla, // 4XNN
-    &Makine::bilinmeyenKomut, // 5XY0
-    &Makine::bilinmeyenKomut, // 6XNN
-    &Makine::bilinmeyenKomut, // 7XNN
-    &Makine::bilinmeyenKomut, // 8XYN
-    &Makine::bilinmeyenKomut, // 9XY0
-    &Makine::bilinmeyenKomut, // ANNN
-    &Makine::bilinmeyenKomut, // BNNN
-    &Makine::bilinmeyenKomut, // CXNN
-    &Makine::bilinmeyenKomut, // DXYN
-    &Makine::bilinmeyenKomut, // EX__
-    &Makine::bilinmeyenKomut, // FX__
+    &Makine::grup0,               // 0___
+    &Makine::atla,                // 1NNN
+    &Makine::altProgramCagir,     // 2NNN
+    &Makine::esitseAtla,          // 3XNN
+    &Makine::esitDegilseAtla,     // 4XNN
+    &Makine::yazmaclarEsitseAtla, // 5XY0
+    &Makine::bilinmeyenKomut,     // 6XNN
+    &Makine::bilinmeyenKomut,     // 7XNN
+    &Makine::bilinmeyenKomut,     // 8XYN
+    &Makine::bilinmeyenKomut,     // 9XY0
+    &Makine::bilinmeyenKomut,     // ANNN
+    &Makine::bilinmeyenKomut,     // BNNN
+    &Makine::bilinmeyenKomut,     // CXNN
+    &Makine::bilinmeyenKomut,     // DXYN
+    &Makine::bilinmeyenKomut,     // EX__
+    &Makine::bilinmeyenKomut,     // FX__
 };
 
 // Tanınmayan komut: şimdilik yok sayılır
@@ -83,6 +83,18 @@ void Makine::esitseAtla(Komut komut)
 void Makine::esitDegilseAtla(Komut komut)
 {
     if (yazmaclar_[komut.x()] != komut.nn()) {
+        komutuAtla();
+    }
+}
+
+// 5XY0 - SE: VX == VY ise sıradaki komutu atlar (son hane 0 olmalı)
+void Makine::yazmaclarEsitseAtla(Komut komut)
+{
+    if (komut.n() != 0) {
+        bilinmeyenKomut(komut);
+        return;
+    }
+    if (yazmaclar_[komut.x()] == yazmaclar_[komut.y()]) {
         komutuAtla();
     }
 }
