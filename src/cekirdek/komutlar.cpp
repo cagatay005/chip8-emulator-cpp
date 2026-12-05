@@ -31,7 +31,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ARITMETIK_TABLO = {
     &Makine::yazmacOzelVeya,  // 8XY3
     &Makine::eldeIleTopla,    // 8XY4
     &Makine::oduncleCikar,    // 8XY5
-    &Makine::bilinmeyenKomut, // 8XY6
+    &Makine::sagaKaydir,      // 8XY6
     &Makine::terstenCikar,    // 8XY7
     &Makine::bilinmeyenKomut, // -
     &Makine::bilinmeyenKomut, // -
@@ -39,7 +39,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ARITMETIK_TABLO = {
     &Makine::bilinmeyenKomut, // -
     &Makine::bilinmeyenKomut, // -
     &Makine::bilinmeyenKomut, // -
-    &Makine::bilinmeyenKomut, // 8XYE
+    &Makine::solaKaydir,      // 8XYE
     &Makine::bilinmeyenKomut, // -
 };
 
@@ -187,6 +187,23 @@ void Makine::terstenCikar(Komut komut)
     std::uint8_t vy = yazmaclar_[komut.y()];
     yazmaclar_[komut.x()] = static_cast<std::uint8_t>(vy - vx);
     yazmaclar_[0xF] = vy >= vx ? 1 : 0;
+}
+
+// 8XY6 - SHR: VX = VY >> 1, dışarı kayan en düşük bit VF'ye yazılır
+// (Orijinal COSMAC VIP davranışı: kaynak VY'dir)
+void Makine::sagaKaydir(Komut komut)
+{
+    std::uint8_t deger = yazmaclar_[komut.y()];
+    yazmaclar_[komut.x()] = static_cast<std::uint8_t>(deger >> 1);
+    yazmaclar_[0xF] = deger & 0x01;
+}
+
+// 8XYE - SHL: VX = VY << 1, dışarı kayan en yüksek bit VF'ye yazılır
+void Makine::solaKaydir(Komut komut)
+{
+    std::uint8_t deger = yazmaclar_[komut.y()];
+    yazmaclar_[komut.x()] = static_cast<std::uint8_t>(deger << 1);
+    yazmaclar_[0xF] = (deger >> 7) & 0x01;
 }
 
 } // namespace chip8
