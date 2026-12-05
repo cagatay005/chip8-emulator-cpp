@@ -51,6 +51,9 @@ class Makine {
     void yiginaIt(std::uint16_t adres);
     std::uint16_t yigindanCek();
 
+    // Koşullu komutlar için sıradaki komutun üzerinden geçer
+    void komutuAtla();
+
     // Komut işleyicileri, komutlar.cpp içinde tanımlı
     void bilinmeyenKomut(Komut komut);
     void grup0(Komut komut);
@@ -58,6 +61,7 @@ class Makine {
     void altProgramdanDon(Komut komut); // 00EE
     void atla(Komut komut);             // 1NNN
     void altProgramCagir(Komut komut);  // 2NNN
+    void esitseAtla(Komut komut);       // 3XNN
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);

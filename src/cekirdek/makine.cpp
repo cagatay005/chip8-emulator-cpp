@@ -104,6 +104,11 @@ std::uint16_t Makine::yigindanCek()
     return yigin_[--yiginIsaretcisi_];
 }
 
+void Makine::komutuAtla()
+{
+    programSayaci_ = static_cast<std::uint16_t>((programSayaci_ + 2) & 0x0FFF);
+}
+
 std::uint8_t Makine::yazmac(std::size_t numara) const
 {
     return yazmaclar_[numara & 0xF];
