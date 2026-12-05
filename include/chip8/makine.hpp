@@ -57,25 +57,26 @@ class Makine {
     // Komut işleyicileri, komutlar.cpp içinde tanımlı
     void bilinmeyenKomut(Komut komut);
     void grup0(Komut komut);
-    void ekraniTemizle(Komut komut);       // 00E0
-    void altProgramdanDon(Komut komut);    // 00EE
-    void atla(Komut komut);                // 1NNN
-    void altProgramCagir(Komut komut);     // 2NNN
-    void esitseAtla(Komut komut);          // 3XNN
-    void esitDegilseAtla(Komut komut);     // 4XNN
-    void yazmaclarEsitseAtla(Komut komut); // 5XY0
-    void yazmacaYukle(Komut komut);        // 6XNN
-    void yazmacaEkle(Komut komut);         // 7XNN
-    void grup8(Komut komut);               // 8XYN, alt tabloya yönlendirir
-    void yazmacKopyala(Komut komut);       // 8XY0
-    void yazmacVeya(Komut komut);          // 8XY1
-    void yazmacVe(Komut komut);            // 8XY2
-    void yazmacOzelVeya(Komut komut);      // 8XY3
-    void eldeIleTopla(Komut komut);        // 8XY4
-    void oduncleCikar(Komut komut);        // 8XY5
-    void terstenCikar(Komut komut);        // 8XY7
-    void sagaKaydir(Komut komut);          // 8XY6
-    void solaKaydir(Komut komut);          // 8XYE
+    void ekraniTemizle(Komut komut);          // 00E0
+    void altProgramdanDon(Komut komut);       // 00EE
+    void atla(Komut komut);                   // 1NNN
+    void altProgramCagir(Komut komut);        // 2NNN
+    void esitseAtla(Komut komut);             // 3XNN
+    void esitDegilseAtla(Komut komut);        // 4XNN
+    void yazmaclarEsitseAtla(Komut komut);    // 5XY0
+    void yazmacaYukle(Komut komut);           // 6XNN
+    void yazmacaEkle(Komut komut);            // 7XNN
+    void grup8(Komut komut);                  // 8XYN, alt tabloya yönlendirir
+    void yazmacKopyala(Komut komut);          // 8XY0
+    void yazmacVeya(Komut komut);             // 8XY1
+    void yazmacVe(Komut komut);               // 8XY2
+    void yazmacOzelVeya(Komut komut);         // 8XY3
+    void eldeIleTopla(Komut komut);           // 8XY4
+    void oduncleCikar(Komut komut);           // 8XY5
+    void terstenCikar(Komut komut);           // 8XY7
+    void sagaKaydir(Komut komut);             // 8XY6
+    void solaKaydir(Komut komut);             // 8XYE
+    void yazmaclarFarkliysaAtla(Komut komut); // 9XY0
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);

@@ -5,22 +5,22 @@ namespace chip8 {
 // Ana atlama tablosu (0x0 - 0xF)
 // Henüz yazılmamış komut grupları bilinmeyenKomut'a gider.
 const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
-    &Makine::grup0,               // 0___
-    &Makine::atla,                // 1NNN
-    &Makine::altProgramCagir,     // 2NNN
-    &Makine::esitseAtla,          // 3XNN
-    &Makine::esitDegilseAtla,     // 4XNN
-    &Makine::yazmaclarEsitseAtla, // 5XY0
-    &Makine::yazmacaYukle,        // 6XNN
-    &Makine::yazmacaEkle,         // 7XNN
-    &Makine::grup8,               // 8XYN
-    &Makine::bilinmeyenKomut,     // 9XY0
-    &Makine::bilinmeyenKomut,     // ANNN
-    &Makine::bilinmeyenKomut,     // BNNN
-    &Makine::bilinmeyenKomut,     // CXNN
-    &Makine::bilinmeyenKomut,     // DXYN
-    &Makine::bilinmeyenKomut,     // EX__
-    &Makine::bilinmeyenKomut,     // FX__
+    &Makine::grup0,                  // 0___
+    &Makine::atla,                   // 1NNN
+    &Makine::altProgramCagir,        // 2NNN
+    &Makine::esitseAtla,             // 3XNN
+    &Makine::esitDegilseAtla,        // 4XNN
+    &Makine::yazmaclarEsitseAtla,    // 5XY0
+    &Makine::yazmacaYukle,           // 6XNN
+    &Makine::yazmacaEkle,            // 7XNN
+    &Makine::grup8,                  // 8XYN
+    &Makine::yazmaclarFarkliysaAtla, // 9XY0
+    &Makine::bilinmeyenKomut,        // ANNN
+    &Makine::bilinmeyenKomut,        // BNNN
+    &Makine::bilinmeyenKomut,        // CXNN
+    &Makine::bilinmeyenKomut,        // DXYN
+    &Makine::bilinmeyenKomut,        // EX__
+    &Makine::bilinmeyenKomut,        // FX__
 };
 
 // 8XYN alt tablosu (0x0 - 0xF)
@@ -204,6 +204,18 @@ void Makine::solaKaydir(Komut komut)
     std::uint8_t deger = yazmaclar_[komut.y()];
     yazmaclar_[komut.x()] = static_cast<std::uint8_t>(deger << 1);
     yazmaclar_[0xF] = (deger >> 7) & 0x01;
+}
+
+// 9XY0 - SNE: VX != VY ise sıradaki komutu atlar (son hane 0 olmalı)
+void Makine::yazmaclarFarkliysaAtla(Komut komut)
+{
+    if (komut.n() != 0) {
+        bilinmeyenKomut(komut);
+        return;
+    }
+    if (yazmaclar_[komut.x()] != yazmaclar_[komut.y()]) {
+        komutuAtla();
+    }
 }
 
 } // namespace chip8
