@@ -60,6 +60,18 @@ void Makine::romYukle(const std::vector<std::uint8_t>& veri)
     sifirla();
     std::copy(veri.begin(), veri.end(), bellek_.begin() + PROGRAM_BASLANGIC);
     romBoyutu_ = veri.size();
+    rom_ = veri;
+}
+
+void Makine::yenidenBaslat()
+{
+    if (rom_.empty()) {
+        sifirla();
+        return;
+    }
+    // Kopya üzerinden yükle, çünkü romYukle rom_'u da değiştirir
+    std::vector<std::uint8_t> kopya = rom_;
+    romYukle(kopya);
 }
 
 // Getir: program sayacındaki iki baytı okur ve sayacı bir sonraki komuta ilerletir

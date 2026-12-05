@@ -16,12 +16,14 @@ class Emulator {
 
   private:
     void kareIsle();
+    void kisayoluUygula(Kisayol kisayol);
 
     Makine& makine_;
     Pencere& pencere_;
     Ses& ses_;
     int komutHizi_;            // saniyedeki komut sayısı
     double komutBirikimi_ = 0; // karelere tam bölünmeyen komut kesirleri burada birikir
+    bool duraklatildi_ = false;
 };
 
 } // namespace chip8

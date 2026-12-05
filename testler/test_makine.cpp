@@ -60,3 +60,15 @@ TEST(getir_program_sayacini_2_artirir)
     adimAt(makine, 1);
     KONTROL_ESIT(0x202, makine.programSayaci());
 }
+
+TEST(yeniden_baslat_romu_bastan_calistirir)
+{
+    Makine makine = romlaBaslat({0x61, 0x05, 0x12, 0x02});
+    adimAt(makine, 3);
+    KONTROL_ESIT(5, makine.yazmac(1));
+
+    makine.yenidenBaslat();
+    KONTROL_ESIT(0x200, makine.programSayaci());
+    KONTROL_ESIT(0, makine.yazmac(1));
+    KONTROL_ESIT(0x61, makine.bellekOku(0x200));
+}

@@ -23,6 +23,9 @@ class Makine {
     void romYukle(const std::string& dosyaYolu);
     void romYukle(const std::vector<std::uint8_t>& veri);
 
+    // Son yüklenen ROM'u baştan başlatır
+    void yenidenBaslat();
+
     // Tek bir getir-çöz-çalıştır adımı
     void adim();
 
@@ -148,6 +151,7 @@ class Makine {
     int bekleyenTus_ = -1;
 
     std::size_t romBoyutu_ = 0;
+    std::vector<std::uint8_t> rom_; // yeniden başlatmak için ROM'un kopyası
 
     std::mt19937 rastgele_{std::random_device{}()};
 };

@@ -4,6 +4,9 @@
 
 #include <SDL.h>
 
+#include <algorithm>
+#include <iostream>
+
 namespace chip8 {
 
 Emulator::Emulator(Makine& makine, Pencere& pencere, Ses& ses, int komutHizi)
@@ -38,7 +41,15 @@ void Emulator::calistir()
 
 void Emulator::kareIsle()
 {
-    pencere_.olaylariIsle(makine_);
+    for (Kisayol kisayol : pencere_.olaylariIsle(makine_)) {
+        kisayoluUygula(kisayol);
+    }
+
+    if (duraklatildi_) {
+        ses_.calsin(false);
+        pencere_.ciz(makine_.ekran(), false);
+        return;
+    }
 
     komutBirikimi_ += static_cast<double>(komutHizi_) / ZAMANLAYICI_FREKANSI;
     while (komutBirikimi_ >= 1.0) {
@@ -51,6 +62,29 @@ void Emulator::kareIsle()
 
     pencere_.ciz(makine_.ekran(), makine_.ekranDegistiMi());
     makine_.ekranCizildi();
+}
+
+void Emulator::kisayoluUygula(Kisayol kisayol)
+{
+    switch (kisayol) {
+    case Kisayol::Duraklat:
+        duraklatildi_ = !duraklatildi_;
+        std::cout << (duraklatildi_ ? "Duraklatildi\n" : "Devam ediliyor\n");
+        break;
+    case Kisayol::Sifirla:
+        makine_.yenidenBaslat();
+        komutBirikimi_ = 0;
+        std::cout << "ROM yeniden baslatildi\n";
+        break;
+    case Kisayol::Hizlandir:
+        komutHizi_ = std::min(komutHizi_ + 100, 5000);
+        std::cout << "Hiz: " << komutHizi_ << " komut/sn\n";
+        break;
+    case Kisayol::Yavaslat:
+        komutHizi_ = std::max(komutHizi_ - 100, 100);
+        std::cout << "Hiz: " << komutHizi_ << " komut/sn\n";
+        break;
+    }
 }
 
 } // namespace chip8

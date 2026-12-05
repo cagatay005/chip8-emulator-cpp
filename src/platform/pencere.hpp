@@ -6,12 +6,21 @@
 #include <array>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 struct SDL_Window;
 struct SDL_Renderer;
 struct SDL_Texture;
 
 namespace chip8 {
+
+// Emülatörü yöneten kısayol tuşları
+enum class Kisayol {
+    Duraklat,  // P
+    Sifirla,   // F1
+    Hizlandir, // Numpad + veya Page Up
+    Yavaslat,  // Numpad - veya Page Down
+};
 
 // SDL penceresi ve çizicisi. Kurucu açar, yıkıcı kapatır (RAII).
 class Pencere {
@@ -22,8 +31,9 @@ class Pencere {
     Pencere(const Pencere&) = delete;
     Pencere& operator=(const Pencere&) = delete;
 
-    // Bekleyen SDL olaylarını işler: kapatma, ESC ve CHIP-8 tuşları
-    void olaylariIsle(Makine& makine);
+    // Bekleyen SDL olaylarını işler: kapatma, ESC ve CHIP-8 tuşları.
+    // Basılan kısayolları döndürür.
+    std::vector<Kisayol> olaylariIsle(Makine& makine);
     bool kapatildiMi() const { return kapatildi_; }
 
     // CHIP-8 ekran tamponunu pencereye çizer.

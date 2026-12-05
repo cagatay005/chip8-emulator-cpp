@@ -76,7 +76,13 @@ void yardimYazdir()
                  "  4 5 6 D    Q W E R\n"
                  "  7 8 9 E    A S D F\n"
                  "  A 0 B F    Z X C V\n"
-                 "  ESC        Cikis\n";
+                 "\n"
+                 "Kisayollar:\n"
+                 "  P                    Duraklat / devam\n"
+                 "  F1                   ROM'u yeniden baslat\n"
+                 "  Numpad + / Page Up   Hizlandir (+100 komut/sn)\n"
+                 "  Numpad - / Page Down Yavaslat (-100 komut/sn)\n"
+                 "  ESC                  Cikis\n";
 }
 
 } // namespace chip8

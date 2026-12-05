@@ -69,8 +69,32 @@ Pencere::~Pencere()
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
-void Pencere::olaylariIsle(Makine& makine)
+// Kısayol tuşu ise karşılığını döndürür
+static bool kisayolMu(SDL_Scancode tarama, Kisayol& kisayol)
 {
+    switch (tarama) {
+    case SDL_SCANCODE_P:
+        kisayol = Kisayol::Duraklat;
+        return true;
+    case SDL_SCANCODE_F1:
+        kisayol = Kisayol::Sifirla;
+        return true;
+    case SDL_SCANCODE_KP_PLUS:
+    case SDL_SCANCODE_PAGEUP:
+        kisayol = Kisayol::Hizlandir;
+        return true;
+    case SDL_SCANCODE_KP_MINUS:
+    case SDL_SCANCODE_PAGEDOWN:
+        kisayol = Kisayol::Yavaslat;
+        return true;
+    default:
+        return false;
+    }
+}
+
+std::vector<Kisayol> Pencere::olaylariIsle(Makine& makine)
+{
+    std::vector<Kisayol> kisayollar;
     SDL_Event olay;
     while (SDL_PollEvent(&olay)) {
         if (olay.type == SDL_QUIT) {
@@ -87,6 +111,15 @@ void Pencere::olaylariIsle(Makine& makine)
             continue;
         }
 
+        Kisayol kisayol{};
+        if (kisayolMu(tarama, kisayol)) {
+            // Tuş basılı tutulunca gelen tekrar olayları sayılmaz
+            if (olay.type == SDL_KEYDOWN && olay.key.repeat == 0) {
+                kisayollar.push_back(kisayol);
+            }
+            continue;
+        }
+
         int tus = chip8Tusu(tarama);
         if (tus < 0) {
             continue;
@@ -97,6 +130,7 @@ void Pencere::olaylariIsle(Makine& makine)
             makine.tusBirak(static_cast<std::uint8_t>(tus));
         }
     }
+    return kisayollar;
 }
 
 void Pencere::ciz(const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran, bool tamponuGuncelle)
