@@ -7,7 +7,7 @@ namespace chip8 {
 const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::grup0,           // 0___
     &Makine::atla,            // 1NNN
-    &Makine::bilinmeyenKomut, // 2NNN
+    &Makine::altProgramCagir, // 2NNN
     &Makine::bilinmeyenKomut, // 3XNN
     &Makine::bilinmeyenKomut, // 4XNN
     &Makine::bilinmeyenKomut, // 5XY0
@@ -61,6 +61,13 @@ void Makine::altProgramdanDon(Komut)
 // 1NNN - JP: NNN adresine atlar
 void Makine::atla(Komut komut)
 {
+    programSayaci_ = komut.nnn();
+}
+
+// 2NNN - CALL: dönüş adresini (sıradaki komut) yığına koyar ve NNN'e atlar
+void Makine::altProgramCagir(Komut komut)
+{
+    yiginaIt(programSayaci_);
     programSayaci_ = komut.nnn();
 }
 
