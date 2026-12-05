@@ -20,7 +20,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::rastgeleUret,           // CXNN
     &Makine::spriteCiz,              // DXYN
     &Makine::grupE,                  // EX__
-    &Makine::bilinmeyenKomut,        // FX__
+    &Makine::grupF,                  // FX__
 };
 
 // 8XYN alt tablosu (0x0 - 0xF)
@@ -42,6 +42,15 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ARITMETIK_TABLO = {
     &Makine::solaKaydir,      // 8XYE
     &Makine::bilinmeyenKomut, // -
 };
+
+// FXNN alt tablosu
+// Komutlar seyrek olduğu için tablo önce bilinmeyenKomut ile doldurulur,
+// sonra sadece kullanılan girişler yazılır.
+const std::array<Makine::KomutIsleyici, 256> Makine::F_TABLO = [] {
+    std::array<KomutIsleyici, 256> tablo{};
+    tablo.fill(&Makine::bilinmeyenKomut);
+    return tablo;
+}();
 
 // Tanınmayan komut: şimdilik yok sayılır
 void Makine::bilinmeyenKomut(Komut komut)
@@ -305,6 +314,13 @@ void Makine::tusBasiliDegilseAtla(Komut komut)
     if (!tusBasiliMi(yazmaclar_[komut.x()])) {
         komutuAtla();
     }
+}
+
+// FXNN: üçüncü seviye atlama tablosu
+void Makine::grupF(Komut komut)
+{
+    KomutIsleyici isleyici = F_TABLO[komut.nn()];
+    (this->*isleyici)(komut);
 }
 
 } // namespace chip8

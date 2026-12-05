@@ -93,6 +93,7 @@ class Makine {
     void grupE(Komut komut);                  // EX9E / EXA1
     void tusBasiliysaAtla(Komut komut);       // EX9E
     void tusBasiliDegilseAtla(Komut komut);   // EXA1
+    void grupF(Komut komut);                  // FXNN, alt tabloya yönlendirir
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);
@@ -100,6 +101,9 @@ class Makine {
 
     // 8XYN alt tablosu: son hane (N) ile işlem seçilir
     static const std::array<KomutIsleyici, 16> ARITMETIK_TABLO;
+
+    // FXNN alt tablosu: son iki hane (NN) ile işlem seçilir, 256 giriş
+    static const std::array<KomutIsleyici, 256> F_TABLO;
 
     std::array<std::uint8_t, BELLEK_BOYUTU> bellek_{};
 
