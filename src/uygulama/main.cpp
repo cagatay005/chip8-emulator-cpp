@@ -37,7 +37,11 @@ int main(int argc, char* argv[])
 
     try {
         chip8::Makine makine;
+        makine.uyumlulukAyarla(secenekler.uyumluluk);
         makine.romYukle(secenekler.romYolu);
+        std::cout << "ROM: " << secenekler.romYolu << " (" << makine.romBoyutu()
+                  << " bayt), profil: " << secenekler.profilAdi << ", hiz: " << secenekler.komutHizi
+                  << " komut/sn\n";
 
         chip8::Pencere pencere("CHIP-8", secenekler.olcek);
 

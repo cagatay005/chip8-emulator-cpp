@@ -33,6 +33,7 @@ static int sayiOku(const std::string& secenek, const char* deger, int enAz, int 
 Secenekler secenekleriOku(int argc, char* argv[])
 {
     Secenekler secenekler;
+    bool sar = false;
 
     for (int i = 1; i < argc; ++i) {
         std::string arguman = argv[i];
@@ -46,6 +47,23 @@ Secenekler secenekleriOku(int argc, char* argv[])
         } else if (arguman == "-s" || arguman == "--hiz") {
             secenekler.komutHizi = sayiOku(arguman, sonraki, 1, 100000);
             ++i;
+        } else if (arguman == "-p" || arguman == "--profil") {
+            if (!sonraki) {
+                throw std::invalid_argument(arguman + " icin deger eksik");
+            }
+            std::string profil = sonraki;
+            if (profil == "cosmac") {
+                secenekler.uyumluluk = Uyumluluk::cosmac();
+            } else if (profil == "modern") {
+                secenekler.uyumluluk = Uyumluluk::modern();
+            } else {
+                throw std::invalid_argument("bilinmeyen profil: " + profil +
+                                            " (cosmac veya modern)");
+            }
+            secenekler.profilAdi = profil;
+            ++i;
+        } else if (arguman == "--sar") {
+            sar = true;
         } else if (!arguman.empty() && arguman[0] == '-') {
             throw std::invalid_argument("bilinmeyen secenek: " + arguman);
         } else if (secenekler.romYolu.empty()) {
@@ -53,6 +71,11 @@ Secenekler secenekleriOku(int argc, char* argv[])
         } else {
             throw std::invalid_argument("birden fazla ROM verildi: " + arguman);
         }
+    }
+
+    // Profil hangi sırada verilirse verilsin --sar en son uygulanır
+    if (sar) {
+        secenekler.uyumluluk.kenardaKirp = false;
     }
 
     if (!secenekler.yardim && secenekler.romYolu.empty()) {
@@ -68,6 +91,8 @@ void yardimYazdir()
                  "Secenekler:\n"
                  "  -o, --olcek <1-40>       Pencere olcegi (varsayilan 12 -> 768x384)\n"
                  "  -s, --hiz <komut/sn>     Islemci hizi (varsayilan 700)\n"
+                 "  -p, --profil <ad>        Uyumluluk profili: cosmac (varsayilan) veya modern\n"
+                 "      --sar                Ekrandan tasan sprite'lari karsi kenara sar\n"
                  "  -h, --yardim             Bu yardimi goster\n"
                  "\n"
                  "Tuslar:\n"
