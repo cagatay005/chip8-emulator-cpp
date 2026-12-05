@@ -1,0 +1,15 @@
+# Tüm metin dosyaları depoda LF satır sonu ile tutulur
+* text=auto eol=lf
+
+# Windows betikleri CRLF kalmalı
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# İkili dosyalar
+*.ch8 binary
+*.c8  binary
+*.c8s binary
+*.png binary
+*.gif binary
+*.wav binary

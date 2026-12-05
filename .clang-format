@@ -1,0 +1,29 @@
+# Kod biçimlendirme kuralları (clang-format)
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++17
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 100
+
+# Fonksiyon gövdesinin süslü parantezi alt satırda, diğerleri aynı satırda
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+  AfterClass: false
+  AfterStruct: false
+  AfterNamespace: false
+  AfterControlStatement: Never
+  BeforeElse: false
+
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AlignConsecutiveAssignments: false
+AlignTrailingComments: true
+PointerAlignment: Left
+NamespaceIndentation: None
+SortIncludes: true
+IncludeBlocks: Preserve
