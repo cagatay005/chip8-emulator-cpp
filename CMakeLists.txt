@@ -100,7 +100,12 @@ if(CHIP8_TESTLER)
         testler/test_aritmetik.cpp
         testler/test_akis.cpp
         testler/test_cizim_bellek.cpp
+        testler/test_uyumluluk.cpp
+        # Komut satırı ayrıştırıcısı SDL'e bağımlı değil, testlerde de derlenir
+        src/uygulama/secenekler.cpp
+        src/platform/renkler.cpp
     )
+    target_include_directories(chip8_testler PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(chip8_testler PRIVATE chip8_cekirdek)
     target_compile_options(chip8_testler PRIVATE ${CHIP8_UYARILAR})
     add_test(NAME chip8_testler COMMAND chip8_testler)
