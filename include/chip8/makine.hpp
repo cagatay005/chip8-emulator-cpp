@@ -90,6 +90,9 @@ class Makine {
     void konumaGoreAtla(Komut komut);         // BNNN
     void rastgeleUret(Komut komut);           // CXNN
     void spriteCiz(Komut komut);              // DXYN
+    void grupE(Komut komut);                  // EX9E / EXA1
+    void tusBasiliysaAtla(Komut komut);       // EX9E
+    void tusBasiliDegilseAtla(Komut komut);   // EXA1
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);

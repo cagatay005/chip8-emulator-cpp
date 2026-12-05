@@ -19,7 +19,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
     &Makine::konumaGoreAtla,         // BNNN
     &Makine::rastgeleUret,           // CXNN
     &Makine::spriteCiz,              // DXYN
-    &Makine::bilinmeyenKomut,        // EX__
+    &Makine::grupE,                  // EX__
     &Makine::bilinmeyenKomut,        // FX__
 };
 
@@ -273,6 +273,38 @@ void Makine::spriteCiz(Komut komut)
         }
     }
     ekranDegisti_ = true;
+}
+
+// E grubu: son iki haneye göre tuş komutları
+void Makine::grupE(Komut komut)
+{
+    switch (komut.nn()) {
+    case 0x9E:
+        tusBasiliysaAtla(komut);
+        break;
+    case 0xA1:
+        tusBasiliDegilseAtla(komut);
+        break;
+    default:
+        bilinmeyenKomut(komut);
+        break;
+    }
+}
+
+// EX9E - SKP: VX numaralı tuş basılıysa sıradaki komutu atlar
+void Makine::tusBasiliysaAtla(Komut komut)
+{
+    if (tusBasiliMi(yazmaclar_[komut.x()])) {
+        komutuAtla();
+    }
+}
+
+// EXA1 - SKNP: VX numaralı tuş basılı değilse sıradaki komutu atlar
+void Makine::tusBasiliDegilseAtla(Komut komut)
+{
+    if (!tusBasiliMi(yazmaclar_[komut.x()])) {
+        komutuAtla();
+    }
 }
 
 } // namespace chip8
