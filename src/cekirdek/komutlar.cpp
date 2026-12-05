@@ -48,7 +48,8 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ARITMETIK_TABLO = {
 // FXNN alt tablosu
 // Komutlar seyrek olduğu için tablo önce bilinmeyenKomut ile doldurulur,
 // sonra sadece kullanılan girişler yazılır.
-const std::array<Makine::KomutIsleyici, 256> Makine::F_TABLO = [] {
+std::array<Makine::KomutIsleyici, 256> Makine::fTablosuOlustur()
+{
     std::array<KomutIsleyici, 256> tablo{};
     tablo.fill(&Makine::bilinmeyenKomut);
     tablo[0x07] = &Makine::gecikmeyiOku;     // FX07
@@ -61,7 +62,9 @@ const std::array<Makine::KomutIsleyici, 256> Makine::F_TABLO = [] {
     tablo[0x55] = &Makine::yazmaclariKaydet; // FX55
     tablo[0x65] = &Makine::yazmaclariYukle;  // FX65
     return tablo;
-}();
+}
+
+const std::array<Makine::KomutIsleyici, 256> Makine::F_TABLO = fTablosuOlustur();
 
 // Tanınmayan komut: makine durdurulur
 void Makine::bilinmeyenKomut(Komut komut)

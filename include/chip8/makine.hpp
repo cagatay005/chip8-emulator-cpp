@@ -139,6 +139,7 @@ class Makine {
 
     // FXNN alt tablosu: son iki hane (NN) ile işlem seçilir, 256 giriş
     static const std::array<KomutIsleyici, 256> F_TABLO;
+    static std::array<KomutIsleyici, 256> fTablosuOlustur();
 
     std::array<std::uint8_t, BELLEK_BOYUTU> bellek_{};
 

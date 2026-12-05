@@ -1,0 +1,62 @@
+# Her push ve pull request'te projeyi derler ve testleri çalıştırır
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.derleyici }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        derleyici: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bağımlılıkları kur
+        run: sudo apt-get update && sudo apt-get install -y libsdl2-dev ninja-build
+
+      - name: Yapılandır
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.derleyici }}
+
+      - name: Derle
+        run: cmake --build build
+
+      - name: Testleri çalıştır
+        run: ctest --test-dir build --output-on-failure
+
+  windows:
+    name: Windows (MSVC)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # SDL2 kurulu olmadığı için CMake onu kaynak koddan derler
+      - name: Yapılandır
+        run: cmake -B build
+
+      - name: Derle
+        run: cmake --build build --config Release
+
+      - name: Testleri çalıştır
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Emülatörü yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: chip8-windows
+          path: build/Release/chip8.exe
+
+  bicim:
+    name: Kod biçimi (clang-format)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Biçimi kontrol et
+        run: clang-format --dry-run --Werror $(git ls-files '*.cpp' '*.hpp')
