@@ -44,6 +44,7 @@ if(CHIP8_TESTLER)
     add_executable(chip8_testler
         testler/test_main.cpp
         testler/test_makine.cpp
+        testler/test_aritmetik.cpp
     )
     target_link_libraries(chip8_testler PRIVATE chip8_cekirdek)
     target_compile_options(chip8_testler PRIVATE ${CHIP8_UYARILAR})
