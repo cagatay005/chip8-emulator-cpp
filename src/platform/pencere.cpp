@@ -72,6 +72,8 @@ static bool kisayolMu(SDL_Scancode tarama, Kisayol& kisayol)
     case SDL_SCANCODE_P: kisayol = Kisayol::Duraklat; return true;
     case SDL_SCANCODE_F1: kisayol = Kisayol::Sifirla; return true;
     case SDL_SCANCODE_N: kisayol = Kisayol::AdimAt; return true;
+    case SDL_SCANCODE_F5: kisayol = Kisayol::HizliKaydet; return true;
+    case SDL_SCANCODE_F9: kisayol = Kisayol::HizliYukle; return true;
     case SDL_SCANCODE_KP_PLUS:
     case SDL_SCANCODE_PAGEUP: kisayol = Kisayol::Hizlandir; return true;
     case SDL_SCANCODE_KP_MINUS:

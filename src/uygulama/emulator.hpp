@@ -13,8 +13,8 @@ class Emulator {
   public:
     Emulator(Makine& makine, Pencere& pencere, Ses& ses, int komutHizi);
 
-    // Pencere başlığında gösterilecek bilgiler
-    void bilgiAyarla(const std::string& romAdi, const std::string& profilAdi);
+    // Pencere başlığında gösterilecek bilgiler. ROM yolu hızlı kayıt dosyası için de kullanılır.
+    void bilgiAyarla(const std::string& romYolu, const std::string& profilAdi);
 
     // Hata ayıklama: emülatör duraklatılmış başlar, N ile adım adım ilerlenir
     void duraklatilmisBasla();
@@ -27,6 +27,9 @@ class Emulator {
     void kisayoluUygula(Kisayol kisayol);
     void basligiGuncelle();
     void birakilanRomuYukle(const std::string& yol);
+    std::string kayitDosyasi() const;
+    void hizliKaydet();
+    void hizliYukle();
 
     Makine& makine_;
     Pencere& pencere_;
@@ -36,6 +39,7 @@ class Emulator {
     bool duraklatildi_ = false;
     bool hataBildirildi_ = false;
 
+    std::string romYolu_;
     std::string romAdi_;
     std::string profilAdi_;
     int fps_ = 0;

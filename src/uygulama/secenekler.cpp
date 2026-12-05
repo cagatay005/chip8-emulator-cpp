@@ -136,6 +136,7 @@ void yardimYazdir()
                  "Kisayollar:\n"
                  "  P                    Duraklat / devam (duraklatinca durum yazdirilir)\n"
                  "  N                    Duraklatilmisken tek komut calistir\n"
+                 "  F5 / F9              Hizli kaydet / hizli yukle (ROM'un yanina .c8s)\n"
                  "  F1                   ROM'u yeniden baslat\n"
                  "  Numpad + / Page Up   Hizlandir (+100 komut/sn)\n"
                  "  Numpad - / Page Down Yavaslat (-100 komut/sn)\n"

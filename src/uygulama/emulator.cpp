@@ -17,9 +17,10 @@ Emulator::Emulator(Makine& makine, Pencere& pencere, Ses& ses, int komutHizi)
 {
 }
 
-void Emulator::bilgiAyarla(const std::string& romAdi, const std::string& profilAdi)
+void Emulator::bilgiAyarla(const std::string& romYolu, const std::string& profilAdi)
 {
-    romAdi_ = romAdi;
+    romYolu_ = romYolu;
+    romAdi_ = std::filesystem::path(romYolu).filename().string();
     profilAdi_ = profilAdi;
     basligiGuncelle();
 }
@@ -153,6 +154,7 @@ void Emulator::birakilanRomuYukle(const std::string& yol)
         return;
     }
 
+    romYolu_ = yol;
     romAdi_ = std::filesystem::path(yol).filename().string();
     komutBirikimi_ = 0;
     duraklatildi_ = false;
@@ -160,6 +162,41 @@ void Emulator::birakilanRomuYukle(const std::string& yol)
     ses_.calsin(false);
     std::cout << "ROM yuklendi: " << romAdi_ << " (" << makine_.romBoyutu() << " bayt)\n";
     basligiGuncelle();
+}
+
+// Kayıt ROM'un yanına aynı adla yazılır: oyunlar/pong.ch8 -> oyunlar/pong.c8s
+std::string Emulator::kayitDosyasi() const
+{
+    return std::filesystem::path(romYolu_).replace_extension(".c8s").string();
+}
+
+void Emulator::hizliKaydet()
+{
+    if (makine_.romBoyutu() == 0 || romYolu_.empty()) {
+        return;
+    }
+    try {
+        makine_.durumuDosyayaKaydet(kayitDosyasi());
+        std::cout << "Durum kaydedildi: " << kayitDosyasi() << "\n";
+    } catch (const std::exception& hata) {
+        std::cerr << "Hata: " << hata.what() << "\n";
+    }
+}
+
+void Emulator::hizliYukle()
+{
+    if (romYolu_.empty()) {
+        return;
+    }
+    try {
+        makine_.durumuDosyadanYukle(kayitDosyasi());
+    } catch (const std::exception& hata) {
+        std::cerr << "Hata: " << hata.what() << "\n";
+        return;
+    }
+    komutBirikimi_ = 0;
+    hataBildirildi_ = false;
+    std::cout << "Durum yuklendi: " << kayitDosyasi() << "\n";
 }
 
 void Emulator::kisayoluUygula(Kisayol kisayol)
@@ -180,6 +217,8 @@ void Emulator::kisayoluUygula(Kisayol kisayol)
             std::cout << "----\n" << durumDokumu(makine_);
         }
         break;
+    case Kisayol::HizliKaydet: hizliKaydet(); break;
+    case Kisayol::HizliYukle: hizliYukle(); break;
     case Kisayol::Sifirla:
         makine_.yenidenBaslat();
         komutBirikimi_ = 0;

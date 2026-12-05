@@ -17,11 +17,13 @@ namespace chip8 {
 
 // Emülatörü yöneten kısayol tuşları
 enum class Kisayol {
-    Duraklat,  // P
-    Sifirla,   // F1
-    Hizlandir, // Numpad + veya Page Up
-    Yavaslat,  // Numpad - veya Page Down
-    AdimAt,    // N: duraklatılmışken tek komut çalıştırır
+    Duraklat,    // P
+    Sifirla,     // F1
+    Hizlandir,   // Numpad + veya Page Up
+    Yavaslat,    // Numpad - veya Page Down
+    AdimAt,      // N: duraklatılmışken tek komut çalıştırır
+    HizliKaydet, // F5
+    HizliYukle,  // F9
 };
 
 // SDL penceresi ve çizicisi. Kurucu açar, yıkıcı kapatır (RAII).
