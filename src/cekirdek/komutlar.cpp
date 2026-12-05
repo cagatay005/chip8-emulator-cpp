@@ -29,7 +29,7 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ARITMETIK_TABLO = {
     &Makine::yazmacVeya,      // 8XY1
     &Makine::yazmacVe,        // 8XY2
     &Makine::yazmacOzelVeya,  // 8XY3
-    &Makine::bilinmeyenKomut, // 8XY4
+    &Makine::eldeIleTopla,    // 8XY4
     &Makine::bilinmeyenKomut, // 8XY5
     &Makine::bilinmeyenKomut, // 8XY6
     &Makine::bilinmeyenKomut, // 8XY7
@@ -160,6 +160,15 @@ void Makine::yazmacVe(Komut komut)
 void Makine::yazmacOzelVeya(Komut komut)
 {
     yazmaclar_[komut.x()] ^= yazmaclar_[komut.y()];
+}
+
+// 8XY4 - ADD: VX = VX + VY, toplam 255'i geçerse VF = 1 (elde)
+// VF en son yazılır, böylece X = F olsa bile sonuç bayrak olur
+void Makine::eldeIleTopla(Komut komut)
+{
+    unsigned toplam = yazmaclar_[komut.x()] + yazmaclar_[komut.y()];
+    yazmaclar_[komut.x()] = static_cast<std::uint8_t>(toplam & 0xFF);
+    yazmaclar_[0xF] = toplam > 0xFF ? 1 : 0;
 }
 
 } // namespace chip8
