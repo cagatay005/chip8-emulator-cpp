@@ -1,3 +1,4 @@
+#include "chip8/komut.hpp"
 #include "chip8/makine.hpp"
 #include "chip8/sabitler.hpp"
 
@@ -42,5 +43,14 @@ int main(int argc, char* argv[])
     std::cout << "ROM yuklendi: " << argv[1] << " (" << makine.romBoyutu() << " bayt)\n";
     std::cout << "Ilk 64 bayt:";
     romOnizle(makine, 64);
+
+    // İlk komutun alanlarını çözüp göster
+    auto ilk = chip8::komutOlustur(makine.bellekOku(chip8::PROGRAM_BASLANGIC),
+                                   makine.bellekOku(chip8::PROGRAM_BASLANGIC + 1));
+    std::cout << std::hex << std::uppercase;
+    std::cout << "\nIlk komut: " << std::setw(4) << std::setfill('0') << ilk.ham << "\n";
+    std::cout << "  grup=" << int(ilk.grup()) << " x=" << int(ilk.x()) << " y=" << int(ilk.y())
+              << " n=" << int(ilk.n()) << " nn=" << int(ilk.nn()) << " nnn=" << ilk.nnn() << "\n";
+    std::cout << std::dec << std::nouppercase;
     return 0;
 }
