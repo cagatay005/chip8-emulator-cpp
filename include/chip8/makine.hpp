@@ -39,12 +39,18 @@ class Makine {
     std::size_t romBoyutu() const { return romBoyutu_; }
     const std::array<std::uint8_t, PIKSEL_SAYISI>& ekran() const { return ekran_; }
 
+    // Ekran değiştiyse ön yüz yeniden çizer, sonra bayrağı indirir
+    bool ekranDegistiMi() const { return ekranDegisti_; }
+    void ekranCizildi() { ekranDegisti_ = false; }
+
   private:
     Komut getir();
     void calistir(Komut komut);
 
     // Komut işleyicileri, komutlar.cpp içinde tanımlı
     void bilinmeyenKomut(Komut komut);
+    void grup0(Komut komut);
+    void ekraniTemizle(Komut komut); // 00E0
 
     // Atlama tablosu: komutun üst 4 biti (grup) ile doğru işleyici seçilir
     using KomutIsleyici = void (Makine::*)(Komut);
@@ -66,6 +72,7 @@ class Makine {
 
     // Her eleman bir piksel: 0 = kapalı, 1 = açık
     std::array<std::uint8_t, PIKSEL_SAYISI> ekran_{};
+    bool ekranDegisti_ = true;
 
     std::size_t romBoyutu_ = 0;
 };

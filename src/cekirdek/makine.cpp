@@ -19,6 +19,7 @@ void Makine::sifirla()
     yazmaclar_.fill(0);
     yigin_.fill(0);
     ekran_.fill(0);
+    ekranDegisti_ = true;
 
     indeks_ = 0;
     programSayaci_ = PROGRAM_BASLANGIC;

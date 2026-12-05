@@ -5,7 +5,7 @@ namespace chip8 {
 // Ana atlama tablosu (0x0 - 0xF)
 // Henüz yazılmamış komut grupları bilinmeyenKomut'a gider.
 const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
-    &Makine::bilinmeyenKomut, // 0___
+    &Makine::grup0,           // 0___
     &Makine::bilinmeyenKomut, // 1NNN
     &Makine::bilinmeyenKomut, // 2NNN
     &Makine::bilinmeyenKomut, // 3XNN
@@ -27,6 +27,26 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
 void Makine::bilinmeyenKomut(Komut komut)
 {
     (void)komut;
+}
+
+// 0 grubu: 00E0 ve 00EE, diğerleri (0NNN) eski makine kodu çağrısıdır ve desteklenmez
+void Makine::grup0(Komut komut)
+{
+    switch (komut.ham) {
+    case 0x00E0:
+        ekraniTemizle(komut);
+        break;
+    default:
+        bilinmeyenKomut(komut);
+        break;
+    }
+}
+
+// 00E0 - CLS: tüm pikselleri kapatır
+void Makine::ekraniTemizle(Komut)
+{
+    ekran_.fill(0);
+    ekranDegisti_ = true;
 }
 
 } // namespace chip8
