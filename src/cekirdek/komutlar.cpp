@@ -25,10 +25,10 @@ const std::array<Makine::KomutIsleyici, 16> Makine::ANA_TABLO = {
 
 // 8XYN alt tablosu (0x0 - 0xF)
 const std::array<Makine::KomutIsleyici, 16> Makine::ARITMETIK_TABLO = {
-    &Makine::bilinmeyenKomut, // 8XY0
-    &Makine::bilinmeyenKomut, // 8XY1
-    &Makine::bilinmeyenKomut, // 8XY2
-    &Makine::bilinmeyenKomut, // 8XY3
+    &Makine::yazmacKopyala,   // 8XY0
+    &Makine::yazmacVeya,      // 8XY1
+    &Makine::yazmacVe,        // 8XY2
+    &Makine::yazmacOzelVeya,  // 8XY3
     &Makine::bilinmeyenKomut, // 8XY4
     &Makine::bilinmeyenKomut, // 8XY5
     &Makine::bilinmeyenKomut, // 8XY6
@@ -136,6 +136,30 @@ void Makine::grup8(Komut komut)
 {
     KomutIsleyici isleyici = ARITMETIK_TABLO[komut.n()];
     (this->*isleyici)(komut);
+}
+
+// 8XY0 - LD: VX = VY
+void Makine::yazmacKopyala(Komut komut)
+{
+    yazmaclar_[komut.x()] = yazmaclar_[komut.y()];
+}
+
+// 8XY1 - OR: VX = VX | VY
+void Makine::yazmacVeya(Komut komut)
+{
+    yazmaclar_[komut.x()] |= yazmaclar_[komut.y()];
+}
+
+// 8XY2 - AND: VX = VX & VY
+void Makine::yazmacVe(Komut komut)
+{
+    yazmaclar_[komut.x()] &= yazmaclar_[komut.y()];
+}
+
+// 8XY3 - XOR: VX = VX ^ VY
+void Makine::yazmacOzelVeya(Komut komut)
+{
+    yazmaclar_[komut.x()] ^= yazmaclar_[komut.y()];
 }
 
 } // namespace chip8
