@@ -19,6 +19,7 @@ struct Secenekler {
     bool adimAdim = false;  // duraklatılmış başlar, N ile tek adım
     bool tersDerle = false; // pencere açmadan ROM'u konsola ters derler
     bool yardim = false;
+    bool surum = false;
 };
 
 // Hatalı kullanımda std::invalid_argument fırlatır

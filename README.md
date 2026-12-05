@@ -78,6 +78,7 @@ chip8                                    # boş pencere aç, ROM'u sürükleyip 
 | `--arka-renk RRGGBB` | Arka plan rengi | |
 | `-d`, `--ters-derle` | Pencere açmadan ROM'u listele | |
 | `-a`, `--adim` | Hata ayıklama: duraklatılmış başla | |
+| `-v`, `--surum` | Sürüm bilgisini göster | |
 | `-h`, `--yardim` | Yardımı göster | |
 
 ### Tuşlar

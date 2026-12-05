@@ -14,13 +14,17 @@
 #include <iostream>
 #include <stdexcept>
 
+#ifndef CHIP8_SURUM
+#define CHIP8_SURUM "bilinmiyor"
+#endif
+
 int main(int argc, char* argv[])
 {
     SDL_SetMainReady();
 
     // SDL zamanlayıcısı Windows'ta uyku hassasiyetini 1 ms'ye çeker
     SDL_Init(SDL_INIT_TIMER);
-    std::cout << "CHIP-8 Emulatoru v0.1.0\n";
+    std::cout << "CHIP-8 Emulatoru v" CHIP8_SURUM "\n";
 
     chip8::Secenekler secenekler;
     try {
@@ -29,6 +33,14 @@ int main(int argc, char* argv[])
         std::cerr << "Hata: " << hata.what() << "\n\n";
         chip8::yardimYazdir();
         return 1;
+    }
+
+    if (secenekler.surum) {
+        SDL_version sdl;
+        SDL_GetVersion(&sdl);
+        std::cout << "SDL " << int(sdl.major) << "." << int(sdl.minor) << "." << int(sdl.patch)
+                  << "\n";
+        return 0;
     }
 
     if (secenekler.yardim) {

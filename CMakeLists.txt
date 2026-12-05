@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(chip8
-    VERSION 0.1.0
+    VERSION 1.0.0
     DESCRIPTION "Modern C++17 ile CHIP-8 emülatörü"
     LANGUAGES CXX
 )
@@ -79,6 +79,8 @@ if(CHIP8_ARAYUZ)
         src/platform/renkler.cpp
     )
     target_include_directories(chip8 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    # Sürüm numarası tek yerden (project) gelir
+    target_compile_definitions(chip8 PRIVATE CHIP8_SURUM="${PROJECT_VERSION}")
     target_link_libraries(chip8 PRIVATE chip8_cekirdek ${CHIP8_SDL_HEDEFI})
     target_compile_options(chip8 PRIVATE ${CHIP8_UYARILAR})
 

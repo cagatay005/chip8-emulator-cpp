@@ -46,6 +46,8 @@ Secenekler secenekleriOku(int argc, char* argv[])
 
         if (arguman == "-h" || arguman == "--yardim") {
             secenekler.yardim = true;
+        } else if (arguman == "-v" || arguman == "--surum") {
+            secenekler.surum = true;
         } else if (arguman == "-o" || arguman == "--olcek") {
             secenekler.olcek = sayiOku(arguman, sonraki, 1, 40);
             ++i;
@@ -124,6 +126,7 @@ void yardimYazdir()
                  "      --arka-renk RRGGBB   Arka plan rengi (or. 000000)\n"
                  "  -d, --ters-derle         Pencere acmadan ROM'u assembly olarak listele\n"
                  "  -a, --adim               Duraklatilmis basla, N ile adim adim ilerle\n"
+                 "  -v, --surum              Surum bilgisini goster\n"
                  "  -h, --yardim             Bu yardimi goster\n"
                  "\n"
                  "Tuslar:\n"
