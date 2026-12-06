@@ -115,3 +115,38 @@ if(CHIP8_TESTLER)
     target_compile_options(chip8_testler PRIVATE ${CHIP8_UYARILAR})
     add_test(NAME chip8_testler COMMAND chip8_testler)
 endif()
+
+# Assembler ve oyunlar (Python 3 gerekir; yoksa bu kısım atlanır)
+find_package(Python3 COMPONENTS Interpreter)
+
+if(Python3_FOUND)
+    # cmake --build build --target oyunlar : bütün oyunları derleyip .ch8 dosyalarını günceller
+    add_custom_target(oyunlar
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/araclar/oyunlari_derle.py
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Oyunlar derleniyor"
+        VERBATIM
+    )
+
+    if(CHIP8_TESTLER)
+        # Emülatör derleniyorsa gidiş-dönüş testi için yolu verilir
+        if(TARGET chip8)
+            set(CHIP8_EXE_ORTAMI "CHIP8_EXE=$<TARGET_FILE:chip8>")
+        else()
+            set(CHIP8_EXE_ORTAMI "CHIP8_EXE=")
+        endif()
+
+        add_test(NAME assembler_testleri
+            COMMAND ${CMAKE_COMMAND} -E env ${CHIP8_EXE_ORTAMI}
+                    $<TARGET_FILE:Python3::Interpreter> -m unittest discover -s araclar/testler
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        )
+        # Repodaki .ch8 dosyaları kaynak kodlarıyla aynı mı?
+        add_test(NAME oyun_romlari_guncel
+            COMMAND Python3::Interpreter araclar/oyunlari_derle.py --kontrol
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        )
+    endif()
+else()
+    message(STATUS "Python 3 bulunamadi: assembler testleri ve oyun derleme hedefi atlandi")
+endif()
