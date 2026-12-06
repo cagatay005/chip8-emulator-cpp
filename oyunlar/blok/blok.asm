@@ -1,6 +1,7 @@
 ; ============================================================
 ; BLOK YAĞMURU
-; A sol, D sağ, S hızlı düşür
+; A sol, D sağ, W döndür, S hızlı düşür
+; Dolan satırlar silinir.
 ; ============================================================
 
 ; Kuyu 10 x 15 hücre; bir hücre 2x2 piksel.
@@ -17,6 +18,7 @@
 .TANIM TUS_SOL       0x7        ; A
 .TANIM TUS_SAG       0x9        ; D
 .TANIM TUS_ASAGI     0x8        ; S
+.TANIM TUS_DONDUR    0x5        ; W
 .TANIM EKSI1         0xFF
 
 ; Yazmaçlar
@@ -24,6 +26,7 @@
 ;   V3, V4   parçanın sol üst köşesi (piksel)
 ;   V5       parçanın türü (0-6)     V6 dönüşü (0-3)
 ;   V7       düşme sayacı            V8 tuş tekrar sayacı
+;   V9       W bir önceki turda basılı mıydı (döndürme bir basışta bir kez)
 ;
 ; Ekran tek başına yeterli değil: CHIP-8 ekrandan okuma yapamaz. Yere oturan
 ; parçalar "kuyu" tablosuna da işlenir. Her satır 3 parçalık bir bit
@@ -58,6 +61,13 @@ tuslari_isle:
     LD VD, TUS_ASAGI
     SKNP VD
     CALL hizli_dus
+
+    ; Döndürme sadece W'ye yeni basıldığında
+    LD VD, TUS_DONDUR
+    SKP VD
+    LD V9, 0
+    SKNP VD
+    CALL dondur_tusu
     LD VD, TUS_SOL
     SKP VD
     JP sag_tusu
@@ -84,6 +94,12 @@ tekrar_say:
     ADD V8, EKSI1
     RET
 
+dondur_tusu:
+    SE V9, 0
+    RET
+    LD V9, 1
+    JP dondur
+
 ; S basılıyken düşme sayacı en fazla 1 olur
 hizli_dus:
     LD V7, 1
@@ -106,6 +122,33 @@ yana_kay:
     ADD V3, VC
     JP parca_ciz
 
+; Saat yönünde döndürür. Sığmazsa bir hücre sola, sonra sağa itmeyi dener
+; (duvar tekmesi); hiçbiri olmazsa döndürme geri alınır.
+dondur:
+    CALL parca_ciz
+    ADD V6, 1
+    LD VD, 3
+    AND V6, VD
+    CALL parca_ciz
+    SNE VF, 0
+    RET
+    CALL parca_ciz
+    ADD V3, 0xFE            ; bir hücre sola
+    CALL parca_ciz
+    SNE VF, 0
+    RET
+    CALL parca_ciz
+    ADD V3, 4               ; bir hücre sağa
+    CALL parca_ciz
+    SNE VF, 0
+    RET
+    CALL parca_ciz          ; olmadı: eski yer ve eski dönüş
+    ADD V3, 0xFE
+    ADD V6, EKSI1
+    LD VD, 3
+    AND V6, VD
+    JP parca_ciz
+
 ; Parça bir satır iner; inemezse yere oturur. Yeni parça sığmazsa VB = 1.
 bir_satir_dusur:
     LD VB, 0
@@ -119,6 +162,7 @@ bir_satir_dusur:
     ADD V4, 0xFE
     CALL parca_ciz
     CALL kilitle
+    CALL satirlari_temizle
     JP yeni_parca
 
 ; Rastgele bir parça seçip kuyunun tepesine koyar
@@ -246,6 +290,117 @@ kuyuya_ekle:
     ADD I, VD
     LD [I], V1
     RET
+
+; ------------------------------------------------------------
+; Satır silme: parçanın kapladığı 4 satır alttan yukarı kontrol edilir.
+; Dolu satır silinince üstündeki satırlar bir aşağı kayar ve aynı satır
+; (artık bir üstteki satırın içeriği) tekrar kontrol edilir.
+; V0 - V5 bozulur; yeni parça bunları zaten yeniden kurar.
+; ------------------------------------------------------------
+satirlari_temizle:
+    LD VC, V4
+    SHR VC
+    ADD VC, 3               ; parçanın en alt satırı
+    LD VB, 4                ; kontrol edilecek satır sayısı
+satir_kontrol:
+    LD VD, KUYU_SATIR - 1
+    SUB VD, VC              ; VF = 0 ise satır kuyunun altında
+    SE VF, 1
+    JP satir_sonraki
+    CALL satir_dolu_mu
+    SE VE, 1
+    JP satir_sonraki
+    CALL satiri_sil
+    CALL bip_kisa
+    ADD VB, EKSI1           ; aynı satıra tekrar bakılır, bir satır eksik
+    SE VB, 0
+    JP satir_kontrol
+    RET
+satir_sonraki:
+    ADD VC, EKSI1
+    ADD VB, EKSI1
+    SE VB, 0
+    JP satir_kontrol
+    RET
+
+; VC satırı dolu mu? VE = 1 dolu. 10 hücre = 20 piksel: FF FF F0
+satir_dolu_mu:
+    LD VE, 0
+    LD VA, VC
+    ADD VA, VC
+    ADD VA, VC
+    ADD VA, VA              ; VA = VC * 6
+    LD I, kuyu
+    ADD I, VA
+    LD V4, [I]              ; V0, V2, V4 satırın üç baytı
+    SE V0, 0xFF
+    RET
+    SE V2, 0xFF
+    RET
+    SE V4, 0xF0
+    RET
+    LD VE, 1
+    RET
+
+; VC satırını siler: 0..VC satırları ekrandan silinir (XOR), tabloda
+; bir aşağı kaydırılır, sonra yeniden çizilir
+satiri_sil:
+    CALL ust_satirlari_ciz
+    LD VD, VC
+satir_kaydir:
+    SNE VD, 0
+    JP en_ust_satiri_bosalt
+    LD VA, VD
+    ADD VA, EKSI1
+    LD VE, VA
+    ADD VA, VE
+    ADD VA, VE
+    ADD VA, VA              ; VA = (VD - 1) * 6
+    LD I, kuyu
+    ADD I, VA
+    LD V5, [I]              ; üstteki satır (6 bayt)
+    ADD VA, 6
+    LD I, kuyu
+    ADD I, VA
+    LD [I], V5              ; bu satıra yazılır
+    ADD VD, EKSI1
+    JP satir_kaydir
+en_ust_satiri_bosalt:
+    LD V0, 0
+    LD V1, 0
+    LD V2, 0
+    LD V3, 0
+    LD V4, 0
+    LD V5, 0
+    LD I, kuyu
+    LD [I], V5
+    ; yeni satırlar çizilir: akış ust_satirlari_ciz'e düşer, oradaki RET döner
+
+; 0..VC satırlarını tablodan çizer (XOR). Her satır üç sprite parçası.
+ust_satirlari_ciz:
+    LD VD, 0
+ust_satir_dongu:
+    LD VA, VD
+    ADD VA, VD
+    ADD VA, VD
+    ADD VA, VA              ; tablodaki yer
+    LD VE, VD
+    ADD VE, VD              ; ekrandaki y
+    LD V0, KUYU_X
+    LD V1, 2
+    LD I, kuyu
+    ADD I, VA
+    DRW V0, VE, 2
+    ADD V0, 8
+    ADD I, V1
+    DRW V0, VE, 2
+    ADD V0, 8
+    ADD I, V1
+    DRW V0, VE, 2
+    SNE VD, VC
+    RET
+    ADD VD, 1
+    JP ust_satir_dongu
 
 ; Kuyu tablosunu sıfırlar: 15 satır x 6 bayt
 kuyuyu_temizle:
