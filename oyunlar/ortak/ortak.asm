@@ -97,6 +97,16 @@ sayi_ciz3_yaz:
     JP sayi_ciz             ; kalan iki basamak sayi_ciz ile çizilir (oradaki RET döner)
 
 ; ------------------------------------------------------------
+; harf_yaz: I'nin gösterdiği harfi (VB, VC) konumuna çizer ve VB'yi 5 ilerletir
+;   LD I, harf_O
+;   CALL harf_yaz
+; ------------------------------------------------------------
+harf_yaz:
+    DRW VB, VC, 5
+    ADD VB, 5
+    RET
+
+; ------------------------------------------------------------
 ; Harfler: 4x5 piksel, oyun adları ve "OYUN BITTI" gibi yazılar için
 ;   LD I, harf_O
 ;   DRW V1, V2, 5
