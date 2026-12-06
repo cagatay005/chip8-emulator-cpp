@@ -1,7 +1,8 @@
 ; ============================================================
 ; Ortak kütüphane: oyunların paylaştığı alt programlar ve sprite'lar
 ;
-; Kullanım: oyun dosyasının SONUNA eklenir (kod buraya düşmesin diye)
+; Kullanım: oyunun kodundan sonra, oyunun sprite verisinden önce eklenir
+; (program akışı buraya düşmesin, komutlar çift adreslerde kalsın diye)
 ;     .EKLE "../ortak/ortak.asm"
 ;
 ; Yazmaç kuralı:
@@ -20,6 +21,22 @@ kare_bekle_dongu:
     LD VA, DT
     SE VA, 0
     JP kare_bekle_dongu
+    RET
+
+; ------------------------------------------------------------
+; tur_basla / tur_bitir: oyun döngüsünü sabit hızda tutar
+;   Turun başında tur_basla (VA = tur süresi, kare), sonunda tur_bitir çağrılır.
+;   Bekleme turun işi bittikten sonra kalan süre kadardır; iş uzun sürse de
+;   tur süresi uzamaz (kare_bekle'den farkı bu).
+; ------------------------------------------------------------
+tur_basla:
+    LD DT, VA
+    RET
+
+tur_bitir:
+    LD VA, DT
+    SE VA, 0
+    JP tur_bitir
     RET
 
 ; ------------------------------------------------------------
