@@ -97,6 +97,7 @@ endif()
 add_executable(chip8_kayit
     src/araclar/kayit.cpp
     src/araclar/png.cpp
+    src/araclar/gif.cpp
     src/platform/renkler.cpp
 )
 target_include_directories(chip8_kayit PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
