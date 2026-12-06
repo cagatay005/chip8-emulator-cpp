@@ -9,11 +9,21 @@ Yazım, emülatörün ters derleyicisiyle (chip8 -d) aynıdır:
         CALL ciz
         JP baslangic
 
+Yönergeler:
+    .TANIM HIZ 3            sabit tanımlar
+    .DB 0b11110000, 0x90    bayt verisi (sprite'lar için)
+    .DW 0x1234              16 bitlik veri
+    .BOSLUK 32              32 baytlık sıfır alan (değişkenler için)
+    .EKLE "../ortak.asm"    başka bir dosyayı buraya ekler
+
+Sayılarda ve adreslerde ifade kullanılabilir: sprite + 5, (GENISLIK - 8) / 2
+
 Kullanım:
     python araclar/c8asm.py oyun.asm -o oyun.ch8
 """
 
 import argparse
+import ast
 import re
 import sys
 from dataclasses import dataclass, field
@@ -38,6 +48,48 @@ class Satir:
 
     def hata(self, mesaj):
         return AssemblerHatasi(f"{self.dosya}:{self.no}: {mesaj}")
+
+
+# İfadelerde izin verilen işlemler
+IKILI_ISLEMLER = {
+    ast.Add: lambda a, b: a + b,
+    ast.Sub: lambda a, b: a - b,
+    ast.Mult: lambda a, b: a * b,
+    ast.Div: lambda a, b: a // b,
+    ast.FloorDiv: lambda a, b: a // b,
+    ast.Mod: lambda a, b: a % b,
+    ast.LShift: lambda a, b: a << b,
+    ast.RShift: lambda a, b: a >> b,
+    ast.BitAnd: lambda a, b: a & b,
+    ast.BitOr: lambda a, b: a | b,
+    ast.BitXor: lambda a, b: a ^ b,
+}
+TEKLI_ISLEMLER = {
+    ast.USub: lambda a: -a,
+    ast.UAdd: lambda a: a,
+    ast.Invert: lambda a: ~a,
+}
+
+
+def ifade_hesapla(metin, semboller):
+    """'sprite + 5' gibi bir ifadeyi hesaplar. Bilinmeyen sembolde KeyError fırlatır."""
+
+    def hesapla(dugum):
+        if isinstance(dugum, ast.Constant) and isinstance(dugum.value, int):
+            return dugum.value
+        if isinstance(dugum, ast.Name):
+            return semboller[dugum.id]
+        if isinstance(dugum, ast.BinOp) and type(dugum.op) in IKILI_ISLEMLER:
+            return IKILI_ISLEMLER[type(dugum.op)](hesapla(dugum.left), hesapla(dugum.right))
+        if isinstance(dugum, ast.UnaryOp) and type(dugum.op) in TEKLI_ISLEMLER:
+            return TEKLI_ISLEMLER[type(dugum.op)](hesapla(dugum.operand))
+        raise ValueError("gecersiz ifade")
+
+    try:
+        agac = ast.parse(metin.strip(), mode="eval")
+    except SyntaxError:
+        raise ValueError("gecersiz ifade") from None
+    return hesapla(agac.body)
 
 
 ETIKET_DESENI = re.compile(r"^\s*([A-Za-z_]\w*)\s*:")
@@ -68,9 +120,34 @@ class Assembler:
         self.satirlar = []
         self.etiketler = {}
 
-    def kaynak_ekle(self, metin, dosya="<kaynak>"):
+    def kaynak_ekle(self, metin, dosya="<kaynak>", _eklenenler=None):
+        eklenenler = _eklenenler if _eklenenler is not None else set()
         for no, satir_metni in enumerate(metin.splitlines(), start=1):
-            self.satirlar.append(satiri_ayristir(satir_metni, dosya, no))
+            satir = satiri_ayristir(satir_metni, dosya, no)
+            if satir.komut == ".EKLE":
+                if satir.etiket:
+                    self.satirlar.append(Satir(dosya, no, etiket=satir.etiket))
+                self._dosya_ekle(satir, eklenenler)
+            else:
+                self.satirlar.append(satir)
+
+    def dosya_ekle(self, yol):
+        yol = Path(yol)
+        self.kaynak_ekle(yol.read_text(encoding="utf-8"), str(yol), {yol.resolve()})
+
+    # .EKLE "yol": yol, ekleyen dosyanın klasörüne göredir
+    def _dosya_ekle(self, satir, eklenenler):
+        if len(satir.argumanlar) != 1:
+            raise satir.hata('.EKLE tek bir dosya yolu bekliyor: .EKLE "dosya.asm"')
+        ad = satir.argumanlar[0].strip('"')
+        yol = (Path(satir.dosya).parent / ad).resolve()
+        if yol in eklenenler:
+            raise satir.hata(f"dongusel ekleme: {ad}")
+        try:
+            metin = yol.read_text(encoding="utf-8")
+        except OSError:
+            raise satir.hata(f"eklenecek dosya bulunamadi: {ad}") from None
+        self.kaynak_ekle(metin, str(yol), eklenenler | {yol})
 
     def derle(self):
         self._birinci_gecis()
@@ -82,10 +159,13 @@ class Assembler:
         for satir in self.satirlar:
             satir.adres = adres
             if satir.etiket:
-                if satir.etiket in self.etiketler:
-                    raise satir.hata(f"'{satir.etiket}' etiketi iki kez tanimlanmis")
-                self.etiketler[satir.etiket] = adres
-            if satir.komut:
+                self._sembol_tanimla(satir, satir.etiket, adres)
+            if satir.komut == ".TANIM":
+                if len(satir.argumanlar) != 1 or len(satir.argumanlar[0].split(None, 1)) != 2:
+                    raise satir.hata(".TANIM kullanimi: .TANIM AD deger")
+                ad, deger = satir.argumanlar[0].split(None, 1)
+                self._sembol_tanimla(satir, ad, self._ifade(satir, deger))
+            elif satir.komut:
                 adres += self._boyut(satir)
             if adres > BELLEK_SONU:
                 raise satir.hata("program bellege sigmiyor")
@@ -94,28 +174,52 @@ class Assembler:
     def _ikinci_gecis(self):
         cikti = bytearray()
         for satir in self.satirlar:
-            if satir.komut:
+            if satir.komut and satir.komut != ".TANIM":
                 cikti += self._uret(satir)
         return bytes(cikti)
 
+    def _sembol_tanimla(self, satir, ad, deger):
+        if ad in self.etiketler:
+            raise satir.hata(f"'{ad}' iki kez tanimlanmis")
+        self.etiketler[ad] = deger
+
     def _boyut(self, satir):
+        if satir.komut == ".DB":
+            return len(satir.argumanlar)
+        if satir.komut == ".DW":
+            return 2 * len(satir.argumanlar)
+        if satir.komut == ".BOSLUK":
+            # Boyut birinci geçişte bilinmeli, bu yüzden sadece önceden tanımlı semboller kullanılabilir
+            return self._sayi(satir, " ".join(satir.argumanlar), BELLEK_SONU, "bosluk")
         return 2
 
     def _uret(self, satir):
+        if satir.komut == ".DB":
+            return bytes(self._bayt(satir, a) for a in satir.argumanlar)
+        if satir.komut == ".DW":
+            cikti = bytearray()
+            for a in satir.argumanlar:
+                deger = self._sayi(satir, a, 0xFFFF, "deger 16 bite")
+                cikti += bytes([deger >> 8, deger & 0xFF])
+            return bytes(cikti)
+        if satir.komut == ".BOSLUK":
+            return bytes(self._boyut(satir))
         komut = self._komut_kodu(satir)
         return bytes([komut >> 8, komut & 0xFF])
 
     # --- Argüman çözümleme ---
 
+    def _ifade(self, satir, metin):
+        try:
+            return ifade_hesapla(metin, self.etiketler)
+        except KeyError as eksik:
+            raise satir.hata(f"bilinmeyen etiket ya da sabit: {eksik}") from None
+        except (ValueError, ZeroDivisionError):
+            raise satir.hata(f"gecersiz ifade: '{metin}'") from None
+
     def _sayi(self, satir, metin, en_cok, ne):
-        """Sayıyı ya da etiketi çözer ve [0, en_cok] aralığında olduğunu kontrol eder."""
-        if metin in self.etiketler:
-            deger = self.etiketler[metin]
-        else:
-            try:
-                deger = int(metin, 0)
-            except ValueError:
-                raise satir.hata(f"bilinmeyen etiket ya da sayi: '{metin}'") from None
+        """İfadeyi hesaplar ve [0, en_cok] aralığında olduğunu kontrol eder."""
+        deger = self._ifade(satir, metin)
         if not 0 <= deger <= en_cok:
             raise satir.hata(f"{ne} sigmiyor (0-{en_cok}): {metin}")
         return deger
@@ -296,7 +400,7 @@ def main(argv=None):
 
     assembler = Assembler()
     try:
-        assembler.kaynak_ekle(giris.read_text(encoding="utf-8"), str(giris))
+        assembler.dosya_ekle(giris)
         rom = assembler.derle()
     except (AssemblerHatasi, OSError) as hata:
         print(f"Hata: {hata}", file=sys.stderr)
