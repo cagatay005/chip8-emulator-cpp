@@ -93,6 +93,16 @@ if(CHIP8_ARAYUZ)
     endif()
 endif()
 
+# Kayıt aracı: ROM'u pencere açmadan çalıştırıp ekran görüntüsü alır (SDL gerektirmez)
+add_executable(chip8_kayit
+    src/araclar/kayit.cpp
+    src/araclar/png.cpp
+    src/platform/renkler.cpp
+)
+target_include_directories(chip8_kayit PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(chip8_kayit PRIVATE chip8_cekirdek)
+target_compile_options(chip8_kayit PRIVATE ${CHIP8_UYARILAR})
+
 # Testler
 option(CHIP8_TESTLER "Test programını derle" ON)
 if(CHIP8_TESTLER)
