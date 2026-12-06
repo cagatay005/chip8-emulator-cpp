@@ -45,3 +45,7 @@ roms/*.c8
 
 # Ters derleme çıktıları (sadece kök klasörde; oyunlar/ altındaki .asm kaynak koddur)
 /*.asm
+
+# Python
+__pycache__/
+*.pyc
