@@ -43,5 +43,5 @@ roms/*.c8
 # Save states
 *.c8s
 
-# Ters derleme çıktıları
-*.asm
+# Ters derleme çıktıları (sadece kök klasörde; oyunlar/ altındaki .asm kaynak koddur)
+/*.asm
