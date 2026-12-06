@@ -267,6 +267,12 @@ class Assembler:
         self._arguman_sayisi(s, 0)
         return 0x00EE
 
+    # SYS: eski makine kodu çağrısı. Emülatör çalıştırmaz ama ters derleyici
+    # veri baytlarını böyle gösterebildiği için gidiş-dönüşte gerekli
+    def _k_SYS(self, s):
+        self._arguman_sayisi(s, 1)
+        return self._adres(s, s.argumanlar[0])
+
     def _k_JP(self, s):
         self._arguman_sayisi(s, 1, 2)
         if len(s.argumanlar) == 2:

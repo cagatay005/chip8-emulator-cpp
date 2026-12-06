@@ -24,7 +24,6 @@ int main(int argc, char* argv[])
 
     // SDL zamanlayıcısı Windows'ta uyku hassasiyetini 1 ms'ye çeker
     SDL_Init(SDL_INIT_TIMER);
-    std::cout << "CHIP-8 Emulatoru v" CHIP8_SURUM "\n";
 
     chip8::Secenekler secenekler;
     try {
@@ -36,6 +35,7 @@ int main(int argc, char* argv[])
     }
 
     if (secenekler.surum) {
+        std::cout << "CHIP-8 Emulatoru v" CHIP8_SURUM "\n";
         SDL_version sdl;
         SDL_GetVersion(&sdl);
         std::cout << "SDL " << int(sdl.major) << "." << int(sdl.minor) << "." << int(sdl.patch)
@@ -44,6 +44,7 @@ int main(int argc, char* argv[])
     }
 
     if (secenekler.yardim) {
+        std::cout << "CHIP-8 Emulatoru v" CHIP8_SURUM "\n";
         chip8::yardimYazdir();
         return 0;
     }
@@ -54,15 +55,21 @@ int main(int argc, char* argv[])
 
         if (!secenekler.romYolu.empty()) {
             makine.romYukle(secenekler.romYolu);
-            std::cout << "ROM: " << secenekler.romYolu << " (" << makine.romBoyutu()
-                      << " bayt), profil: " << secenekler.profilAdi
-                      << ", hiz: " << secenekler.komutHizi << " komut/sn\n";
         }
 
+        // Ters derleme çıktısı sadece assembly satırlarından oluşur, doğrudan .asm olarak
+        // kaydedilebilir
         if (secenekler.tersDerle) {
             chip8::romuTersDerle(makine.rom(), std::cout);
             SDL_Quit();
             return 0;
+        }
+
+        std::cout << "CHIP-8 Emulatoru v" CHIP8_SURUM "\n";
+        if (!secenekler.romYolu.empty()) {
+            std::cout << "ROM: " << secenekler.romYolu << " (" << makine.romBoyutu()
+                      << " bayt), profil: " << secenekler.profilAdi
+                      << ", hiz: " << secenekler.komutHizi << " komut/sn\n";
         }
 
         chip8::Pencere pencere("CHIP-8", secenekler.olcek, secenekler.renkler);
