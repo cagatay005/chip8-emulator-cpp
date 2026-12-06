@@ -55,6 +55,8 @@ dongu:
     CALL tur_basla
     CALL raketleri_oynat
     CALL topu_oynat
+    SE VB, 0                ; topu_oynat oyun bitince VB = 1 döndürür
+    JP oyun_bitti
     CALL tur_bitir
     JP dongu
 
@@ -146,6 +148,7 @@ sag_asagi:
 ; sonra sekmeleri kontrol et
 ; ------------------------------------------------------------
 topu_oynat:
+    LD VB, 0
     LD VD, V2
     LD VE, V3
     ADD V2, V4
@@ -183,10 +186,13 @@ top_disarida:
     SNE V2, 63
     ADD V8, 1               ; sağ kaçırdı: sola sayı
     CALL skorlari_ciz
+    ; Oyun sonuna alt programın içinden atlanmaz (yığında dönüş adresi kalırdı)
     SNE V8, KAZANMA_SKORU
-    JP oyun_bitti
+    LD VB, 1
     SNE V9, KAZANMA_SKORU
-    JP oyun_bitti
+    LD VB, 1
+    SE VB, 0
+    RET
     ; Top kaçıran tarafa doğru değil, karşıya doğru yeniden başlar
     LD V6, 0
     SUBN V4, V6             ; V4 = 0 - V4, yön ters döner
