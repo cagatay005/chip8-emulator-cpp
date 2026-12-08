@@ -8,6 +8,9 @@
 Modern C++17 ile sıfırdan yazılmış bir CHIP-8 yorumlayıcısı / emülatörü.
 Kod tamamen Türkçe isimlendirme ve Türkçe yorum satırlarıyla yazılmıştır.
 
+Emülatörün yanında, kendi assembler'ımızla yazdığımız **12 oyun** da var: yedisi
+klasiklerin yeniden yorumu, beşi tamamen özgün. [Oyun galerisine git](#oyunlar)
+
 ![Dört farklı renk temasıyla ornekler/merhaba.ch8](docs/ekran-goruntusu.png)
 
 ## Özellikler
@@ -22,6 +25,42 @@ Kod tamamen Türkçe isimlendirme ve Türkçe yorum satırlarıyla yazılmışt�
 - Geçersiz komut ve yığın hatalarında adresli hata bildirimi
 - Harici kütüphane gerektirmeyen test çerçevesi ile **79 test**
 - GitHub Actions ile Linux (gcc, clang) ve Windows (MSVC) üzerinde sürekli derleme
+- Türkçe etiketli **CHIP-8 assembler**'ı (Python) ve onunla yazılmış **12 oyun**
+- Pencere açmadan ROM çalıştırıp PNG / GIF kaydeden **kayıt aracı** (`chip8_kayit`)
+
+## Oyunlar
+
+Bütün oyunlar [`oyunlar/`](oyunlar) klasöründe, kaynak kodlarıyla birlikte. Kontroller,
+kurallar ve kendi oyununu yazma rehberi için [oyunlar/README.md](oyunlar/README.md).
+
+```bash
+chip8 oyunlar/kule/kule.ch8              # Windows: build\chip8.exe oyunlar\kule\kule.ch8
+```
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/oyunlar/pong.gif" width="256" alt="Pong"><br><b>Pong</b><br>Bilgisayara ya da arkadaşına karşı</td>
+    <td align="center"><img src="docs/oyunlar/yilan.gif" width="256" alt="Yılan"><br><b>Yılan</b><br>Ye, uza, kendine çarpma</td>
+    <td align="center"><img src="docs/oyunlar/tugla.gif" width="256" alt="Tuğla Kırma"><br><b>Tuğla Kırma</b><br>Seviye seviye artan tuğla sıraları</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/oyunlar/uzay.gif" width="256" alt="Uzay İstilası"><br><b>Uzay İstilası</b><br>18 uzaylı, sığınaklar, karşı ateş</td>
+    <td align="center"><img src="docs/oyunlar/blok.gif" width="256" alt="Blok Yağmuru"><br><b>Blok Yağmuru</b><br>Döndür, yerleştir, satırları sil</td>
+    <td align="center"><img src="docs/oyunlar/labirent.gif" width="256" alt="Labirent"><br><b>Labirent</b><br>Her seviyede yeni kazılan labirent</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/oyunlar/kanat.gif" width="256" alt="Kanat"><br><b>Kanat</b><br>Boruların arasından süzül</td>
+    <td align="center"><img src="docs/oyunlar/simit.gif" width="256" alt="Simit ve Martı"><br><b>Simit ve Martı</b> ✨<br>Şemsiyeyle martıları kovala</td>
+    <td align="center"><img src="docs/oyunlar/kumul.gif" width="256" alt="Kumul Koşusu"><br><b>Kumul Koşusu</b> ✨<br>Kaktüslerin üstünden atla</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/oyunlar/kule.gif" width="256" alt="Kule Ustası"><br><b>Kule Ustası</b> ✨<br>Taşan kısım kesilir, kule daralır</td>
+    <td align="center"><img src="docs/oyunlar/tank.gif" width="256" alt="Tank Düellosu"><br><b>Tank Düellosu</b> ✨<br>İki kişilik arena savaşı</td>
+    <td align="center"><img src="docs/oyunlar/hafiza.gif" width="256" alt="Hafıza"><br><b>Hafıza</b> ✨<br>Işıklı ve sesli dizi oyunu</td>
+  </tr>
+</table>
+
+✨ Özgün oyunlar. Görseller `cmake --build build --target gorseller` ile yeniden üretilir.
 
 ## Derleme
 
@@ -143,7 +182,9 @@ ctest --test-dir build --output-on-failure      # ya da: build/chip8_testler
 ```
 
 Testler 35 komutun tamamını, uyumluluk profillerini, ters derleyiciyi,
-durum kaydını ve komut satırı ayrıştırıcısını kapsar.
+durum kaydını ve komut satırı ayrıştırıcısını kapsar. Python 3 kuruluysa `ctest`
+ayrıca assembler testlerini çalıştırır ve repodaki oyun ROM'larının kaynak
+kodlarıyla güncel olduğunu kontrol eder.
 
 ## Proje yapısı
 
@@ -153,10 +194,12 @@ src/cekirdek/      Makine, 35 komut, durum kaydı
 src/hata_ayiklama/ Ters derleyici, durum dökümü
 src/platform/      SDL penceresi, klavye, ses, renkler
 src/uygulama/      Ana döngü, komut satırı
+src/araclar/       chip8_kayit: pencere açmadan PNG / GIF kaydı
 testler/           Test çerçevesi ve testler
+oyunlar/           12 oyunun kaynak kodu (.asm) ve ROM'u (.ch8)
 ornekler/          Örnek ROM
-araclar/           Örnek ROM'u üreten Python betiği
-docs/              Belgeler
+araclar/           Assembler, oyun derleme ve görsel üretme betikleri
+docs/              Belgeler ve oyun görselleri
 ```
 
 Ayrıntılar için:
@@ -166,7 +209,8 @@ Ayrıntılar için:
 
 ## ROM'lar
 
-`ornekler/merhaba.ch8` bu proje için yazılmış küçük bir demodur: çerçeve, yazı ve
+Bu projenin kendi oyunları [`oyunlar/`](oyunlar) klasöründedir (yukarıdaki galeri).
+`ornekler/merhaba.ch8` ise küçük bir demodur: çerçeve, yazı ve
 kenarlara çarptıkça bip çalan bir top. ROM'un nasıl üretildiği `araclar/merhaba_rom.py`
 dosyasında görülebilir.
 
