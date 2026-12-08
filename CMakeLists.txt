@@ -139,6 +139,16 @@ if(Python3_FOUND)
         VERBATIM
     )
 
+    # cmake --build build --target gorseller : README için oyun GIF ve PNG'leri
+    add_custom_target(gorseller
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/araclar/gorselleri_uret.py
+                --kayit $<TARGET_FILE:chip8_kayit>
+        DEPENDS chip8_kayit
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Oyun görselleri üretiliyor"
+        VERBATIM
+    )
+
     if(CHIP8_TESTLER)
         # Emülatör derleniyorsa gidiş-dönüş testi için yolu verilir
         if(TARGET chip8)

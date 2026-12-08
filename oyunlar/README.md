@@ -129,6 +129,15 @@ python araclar/oyunlari_derle.py --kontrol        # .ch8 dosyaları kaynakla ayn
 CMake de aynı işi yapar: `cmake --build build --target oyunlar`. `ctest`, repodaki
 ROM'ların kaynaklarıyla güncel olduğunu da kontrol eder.
 
+README'deki oyun görselleri (`docs/oyunlar/`) şöyle yeniden üretilir:
+
+```bash
+cmake --build build --target gorseller
+python araclar/gorselleri_uret.py yilan        # ya da sadece bir oyun
+```
+
+Her oyunun tuş senaryosu `araclar/gorsel_senaryolari.json` dosyasındadır.
+
 ### Assembler
 
 Komutlar Cowgod'un söz dizimiyle yazılır (`LD V0, 5`, `DRW V1, V2, 8`, `SKNP VD` ...).
