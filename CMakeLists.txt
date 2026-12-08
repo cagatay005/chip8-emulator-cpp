@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(chip8
-    VERSION 1.0.0
+    VERSION 1.1.0
     DESCRIPTION "Modern C++17 ile CHIP-8 emülatörü"
     LANGUAGES CXX
 )
